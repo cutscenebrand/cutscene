@@ -42,8 +42,6 @@ interface CartContextType {
   removeFromCart: (productId: string, size: string, color?: string, customText?: string) => void;
   updateQuantity: (productId: string, size: string, color: string | undefined, quantity: number, customText?: string) => void;
   clearCart: () => void;
-  /** Takes the server's prices, one per cart line. */
-  syncPrices: (prices: (number | null)[]) => void;
   applyCoupon: (coupon: Coupon | null) => void;
   appliedCoupon: Coupon | null;
   selectedFreePoster: any | null;
@@ -172,10 +170,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const syncPrices = (prices: (number | null)[]) => {
-    setItems((prev) => prev.map((item, index) => (typeof prices[index] === "number" ? { ...item, price: prices[index] as number } : item)));
-  };
-
   const clearCart = () => {
     setItems([]);
     setAppliedCoupon(null);
@@ -259,7 +253,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeFromCart, 
       updateQuantity, 
       clearCart, 
-      syncPrices,
       applyCoupon,
       appliedCoupon,
       selectedFreePoster,

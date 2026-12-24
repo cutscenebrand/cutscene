@@ -23,38 +23,133 @@ async function getStaticData() {
   return null;
 }
 
-/** The shop's lists are asked for by nearly every page, so one answer serves them all for a minute. The dashboard always asks again. */
-const KEPT = ["/api/products", "/api/collections"], FRESH = 60000, kept = new Map<string, { at: number; answer: Promise<any> }>();
-
-export async function apiFetch(endpoint: string, options: any = {}): Promise<any> {
-  if (options.method && options.method !== "GET") kept.clear();
-  else if (KEPT.includes(endpoint) && !/^#\/(admin|telegram)/.test(window.location.hash)) {
-    let have = kept.get(endpoint);
-    if (!have || Date.now() - have.at > FRESH) {
-      const answer = ask(endpoint, options);
-      kept.set(endpoint, have = { at: Date.now(), answer });
-      answer.catch(() => { if (kept.get(endpoint)?.answer === answer) kept.delete(endpoint); });
-    }
-    const list = await have.answer;
-    return Array.isArray(list) ? [...list] : list;
-  }
-  return ask(endpoint, options);
-}
-
-async function ask(endpoint: string, options: any) {
+export async function apiFetch(endpoint: string, options: any = {}) {
   // 1. Static Mode Interception
   const isStaticMode = window.location.hostname.includes('github.io') || 
                       (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_STATIC_MODE === 'true');
   
-  // Orders always go to the real server: it sets the prices and holds the bot token.
-  const isOrder = endpoint.includes('/api/orders') && options.method && options.method !== 'GET';
-
-  if (isStaticMode && !isOrder) {
+  if (isStaticMode) {
     if (options.method && options.method !== 'GET') {
       console.warn(`[Static Mode] Intercepted mock ${options.method} request to ${endpoint}`);
       if (endpoint.includes('/api/analytics/track')) return { success: true };
       if (endpoint.includes('/api/auth')) return { token: "mock_token", user: { role: 'user' } };
       
+      // Handle Orders in Static Mode
+      if (endpoint.includes('/api/orders')) {
+        const data = await getStaticData();
+        const telegramConfig = data?.settings?.telegram_config;
+        const orderId = 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        
+        if (telegramConfig && telegramConfig.token && telegramConfig.chatId) {
+          try {
+            const body = options.body;
+            const e = (s: string | undefined | null) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            let productList = "";
+            if (body && body.items) {
+               productList = body.items.map((i: any) => {
+                 let productName = e(i.product);
+                 let productUrl = `https://cutscene.ai.studio/`;
+                 let productImg = "";
+                 
+                 // Lookup product details
+                 if (data && data.products) {
+                   const foundProduct = data.products.find((p:any) => p.id === i.product);
+                   if (foundProduct) {
+                     productName = e(foundProduct.title);
+                     productUrl = `https://cutscene.ai.studio/product/${foundProduct.id}`;
+                     productImg = foundProduct.image_main ? `\n<a href="${foundProduct.image_main}">🖼️ صورة المنتج</a>` : "";
+                   }
+                 }
+                 
+                 return `🎬 ${i.quantity}x <a href="${productUrl}"><b>${productName}</b></a> (Size: ${e(i.size) || 'N/A'})\n💵 ${i.price} EGP${productImg}`;
+               }).join('\n\n➖➖➖➖➖➖➖➖➖➖\n\n');
+            }
+
+            const message = `
+🌟 <b>طلب جديد (متجر جيت هاب)</b> 🌟
+<b>رقم الطلب:</b> <code>${orderId}</code>
+
+👤 <b>بيانات العميل:</b>
+👤 الإسم: ${e(body.shippingDetails?.fullName)}
+📱 رقم الموبايل: <code>${e(body.shippingDetails?.phone)}</code>
+📍 المحافظة: ${e(body.shippingDetails?.governorate)}
+🌆 المدينة: ${e(body.shippingDetails?.city)}
+🏠 العنوان: ${e(body.shippingDetails?.address)}
+
+🛍️ <b>المنتجات (${body.items?.length || 0}):</b>
+${productList}
+
+💰 <b>الإجمالي: ${body.totalAmount} ج.م</b>
+            `.trim();
+
+            const phone = body.shippingDetails?.phone || '';
+            const cleanPhone = typeof phone === 'string' ? (phone.startsWith('0') ? phone.substring(1) : phone) : '';
+            const whatsappUrl = cleanPhone ? `https://wa.me/20${cleanPhone}` : `https://cutscene.ai.studio/`;
+
+            let attempt = 0;
+            let success = false;
+            let lastError = "";
+            while(attempt < 3 && !success) {
+              const tgRes = await fetch(`https://api.telegram.org/bot${telegramConfig.token}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  chat_id: telegramConfig.chat_id || telegramConfig.chatId,
+                  text: message,
+                  parse_mode: 'HTML',
+                  reply_markup: {
+                    inline_keyboard: [
+                      [
+                        {
+                          text: "🛒 فتح المتجر",
+                          url: "https://cutscene.ai.studio/"
+                        }
+                      ],
+                      [
+                        {
+                           text: "💬 التواصل مع العميل (واتساب)",
+                           url: whatsappUrl
+                        }
+                      ]
+                    ]
+                  }
+                })
+              });
+              
+              if(!tgRes.ok) {
+                 if (tgRes.status === 429) {
+                    const retryAfter = tgRes.headers.get('Retry-After');
+                    const delay = retryAfter ? parseInt(retryAfter) * 1000 : 2000;
+                    await new Promise(res => setTimeout(res, delay));
+                    attempt++;
+                 } else {
+                    lastError = await tgRes.text();
+                    console.error("Static tg error:", lastError);
+                    break;
+                 }
+              } else {
+                 success = true;
+              }
+            }
+            if(!success) {
+              throw new Error("فشل تأكيد الطلب بسبب مشكلة في الإشعارات. يرجى المحاولة مرة أخرى أو التواصل معنا.");
+            }
+            console.log("Telegram notification sent via static mode.");
+          } catch (e: any) {
+            console.error("Static mode order notification failed", e);
+            throw new Error(e.message || "فشل تأكيد الطلب. يرجى المحاولة مرة أخرى.");
+          }
+        } else {
+          console.warn("No telegram config found in static mode. Order will vanish.");
+        }
+        
+        return { 
+          success: true, 
+          orderId, 
+          barcodeUrl: `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${orderId}` 
+        };
+      }
+
       return { success: true, message: "Mocked response for static mode." };
     }
 
@@ -118,6 +213,8 @@ async function ask(endpoint: string, options: any) {
     url = `${baseUrl}${path}`;
   }
   
+  console.log(`[apiFetch] Requesting: ${url} (Method: ${options.method || 'GET'})`);
+
   // 4. Prepare headers and body
   const headers = {
     "Content-Type": "application/json",
@@ -142,8 +239,6 @@ async function ask(endpoint: string, options: any) {
   }
 
   let response: Response | null = null;
-  // A write that failed halfway may have been saved, so only reads are sent again.
-  const isRead = !options.method || options.method === 'GET';
   let maxRetries = 4;
   let attempt = 0;
 
@@ -157,7 +252,7 @@ async function ask(endpoint: string, options: any) {
       // Check if response is HTML indicating server is starting up or gateway/proxy error
       if (!contentType.includes("application/json")) {
         const text = await response.clone().text();
-        if (text.includes("Starting Server") || (isRead && [502, 503, 504].includes(response.status))) {
+        if (text.includes("Starting Server") || text.includes("<title>Starting Server") || response.status === 502 || response.status === 503 || response.status === 504) {
           if (attempt < maxRetries) {
             console.warn(`[apiFetch] Server is starting or unavailable (attempt ${attempt}/${maxRetries}). Retrying in 1.5s...`);
             await new Promise(res => setTimeout(res, 1500));
@@ -168,7 +263,7 @@ async function ask(endpoint: string, options: any) {
 
       break;
     } catch (err) {
-      if (isRead && attempt < maxRetries) {
+      if (attempt < maxRetries) {
         console.warn(`[apiFetch] Fetch network error (attempt ${attempt}/${maxRetries}). Retrying in 1.5s...`, err);
         await new Promise(res => setTimeout(res, 1500));
         continue;
@@ -201,7 +296,7 @@ async function ask(endpoint: string, options: any) {
       console.error(`[apiFetch] 400 Bad Request for ${url}:`, errorData);
     }
     
-    throw Object.assign(new Error(errorData.message || `API error: ${response.status}`), { data: errorData, status: response.status });
+    throw new Error(errorData.message || `API error: ${response.status}`);
   }
 
   const contentType = response.headers.get("content-type");

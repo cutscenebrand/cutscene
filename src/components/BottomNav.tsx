@@ -27,16 +27,16 @@ export function BottomNav() {
     return null;
 
   const navItems = [
-    { name: "الرئيسية", path: "/", icon: Home, isCart: false },
-    { name: "البندلز", path: "/bundles", icon: Gift, isCart: false },
-    { name: "الأفلام", path: "/box-office", icon: Grid, isCart: false },
-    { name: "السلة", path: "/cart", icon: ShoppingCart, isCart: true },
-    { name: "حسابي", path: "/account", icon: User, isCart: false },
+    { name: "Home", path: "/", icon: Home, isCart: false },
+    { name: "BUNDLES", path: "/bundles", icon: Gift, isCart: false },
+    { name: "BOX OFFICE", path: "/box-office", icon: Grid, isCart: false },
+    { name: "Cart", path: "/cart", icon: ShoppingCart, isCart: true },
+    { name: "Profile", path: "/account", icon: User, isCart: false },
   ];
 
   return (
     <div id="bottom-nav" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-sm md:hidden">
-      <div className="flex items-center justify-between rounded-full bg-brand-dark/95 px-2 py-1.5 shadow-[0_10px_30px_rgba(27,39,45,0.35)]">
+      <div className="flex items-center justify-between rounded-full bg-black/75 backdrop-blur-3xl px-3 py-2 shadow-[0_12px_45px_rgba(0,0,0,0.75)] border border-white/10 ring-1 ring-white/5">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
 
@@ -52,36 +52,38 @@ export function BottomNav() {
             >
               <div
                 className={cn(
-                  "relative z-10 flex flex-col items-center gap-1 transition duration-300 py-2 w-full rounded-full",
+                  "relative z-10 flex flex-col items-center gap-1 transition-all duration-300 py-1.5 w-full rounded-full",
                   isActive
-                    ? "text-white"
-                    : "text-white/75 hover:text-white",
+                    ? "text-white scale-105"
+                    : "text-white/45 hover:text-white/70",
                   item.isCart && isBumping ? "text-brand-primary ring-2 ring-brand-primary/50" : ""
                 )}
               >
                 {isActive && (
                   <motion.div
                     layoutId="bottomNavIndicator"
-                    className="absolute inset-0 rounded-full bg-brand-primary"
+                    className="absolute inset-0 rounded-full bg-brand-primary/20 shadow-[0_0_20px_rgba(45,212,191,0.25)]"
                     transition={{ type: "spring", stiffness: 300, damping: 30 }}
                   />
                 )}
                 <item.icon
                   className={cn(
                     "h-5.5 w-5.5 sm:h-6 sm:w-6",
-                    "relative",
+                    isActive &&
+                      "text-brand-primary drop-shadow-[0_0_8px_rgba(45,212,191,0.5)]",
                   )}
                 />
                 <span
                   className={cn(
-                    "relative whitespace-nowrap text-[11px] font-bold leading-none",
+                    "text-[9px] font-black uppercase tracking-widest transition-opacity mt-0.5",
+                    isActive ? "opacity-100" : "opacity-0 h-0 overflow-hidden",
                   )}
                 >
                   {item.name}
                 </span>
 
-                {item.isCart && totalItems > 0 && !isActive && (
-                  <span className="absolute right-2 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-brand-primary text-[10px] font-black text-white shadow-lg">
+                {item.name === "Cart" && totalItems > 0 && !isActive && (
+                  <span className="absolute right-2 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-brand-primary text-[9px] font-black text-white shadow-lg">
                     {totalItems}
                   </span>
                 )}

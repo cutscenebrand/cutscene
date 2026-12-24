@@ -1,17 +1,54 @@
-import { X } from "lucide-react";
-import { useMusic } from "../context/MusicContext";
-import { playerFor } from "../lib/music";
-import { MusicLink } from "./MusicLink";
+import React from 'react';
+import { useMusic } from '../context/MusicContext';
+import { X } from 'lucide-react';
 
 export function GlobalMusicPlayer() {
   const { currentTrackUrl, setTrack } = useMusic();
-  if (!playerFor(currentTrackUrl)) return null;
+
+  if (!currentTrackUrl) return null;
+
+  // Ensure it's an embed URL
+  let embedUrl = currentTrackUrl;
+  if (!currentTrackUrl.includes('spotify.com')) {
+    // Assume it's a track ID
+    embedUrl = `https://open.spotify.com/embed/track/${currentTrackUrl}`;
+  } else if (!currentTrackUrl.includes('/embed/')) {
+    embedUrl = currentTrackUrl.replace('open.spotify.com', 'open.spotify.com/embed');
+  }
+
+  // Add autoplay parameter if not present and ensure it's a valid URL
+  let finalUrl = embedUrl;
+  try {
+    const url = new URL(embedUrl);
+    url.searchParams.set('autoplay', '1');
+    finalUrl = url.toString();
+  } catch (e) {
+    // Fallback for malformed URLs
+    finalUrl = embedUrl.includes('?') 
+      ? `${embedUrl}&autoplay=1` 
+      : `${embedUrl}?autoplay=1`;
+  }
+
   return (
-    <div className="fixed bottom-24 left-4 right-4 z-[9999] rounded-xl bg-black/80 shadow-2xl backdrop-blur-md transition duration-500 animate-in slide-in-from-bottom-10 md:bottom-4 md:left-auto md:right-4 md:w-96">
-      <button onClick={() => setTrack(null)} aria-label="اقفل الموسيقى" title="اقفل الموسيقى" className="absolute -right-2 -top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-brand-dark text-white shadow-lg transition-colors hover:bg-brand-primary">
-        <X className="h-4 w-4" />
-      </button>
-      <MusicLink link={currentTrackUrl} auto className="rounded-xl" />
+    <div className="fixed bottom-24 md:bottom-4 left-4 right-4 md:left-auto md:right-4 z-[9999] md:w-96 shadow-2xl rounded-xl overflow-hidden bg-black/80 backdrop-blur-md border border-white/10 transition-all duration-500 animate-in slide-in-from-bottom-10">
+      <div className="relative">
+        <button 
+          onClick={() => setTrack(null)}
+          className="absolute -top-2 -right-2 z-10 bg-black/50 hover:bg-red-500 text-white rounded-full p-1 backdrop-blur-md transition-colors"
+          title="Close Player"
+        >
+          <X className="w-4 h-4" />
+        </button>
+        <iframe 
+          src={finalUrl} 
+          width="100%" 
+          height="80" 
+          frameBorder="0" 
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+          loading="lazy"
+          className="block"
+        ></iframe>
+      </div>
     </div>
   );
 }

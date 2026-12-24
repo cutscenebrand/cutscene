@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { apiFetch } from '../lib/api';
 
-import type { Advert } from '../film/adverts';
-import { StickerSheetTemplate, DEFAULT_SHEET_TEMPLATES, resolveSheetTemplates } from '../constants/sheetBuilder';
+import { StickerSheetTemplate, DEFAULT_SHEET_TEMPLATES } from '../constants/sheetBuilder';
 
 export interface Settings {
   free_poster_offer_enabled?: boolean;
@@ -26,13 +25,10 @@ export interface Settings {
     buttonText: string;
     buttonLink: string;
   };
-  /** Write-only: sent when an admin saves it, never returned by the public settings. */
   telegram_config?: {
     token: string;
     chatId: string;
   };
-  /** New films and series on the opening's digital signs. Not set: the ones that came with the site. */
-  cinema_ads?: Advert[];
   youtube_channel_handle?: string;
   youtube_channel_id?: string;
   youtube_featured_video_id?: string;
@@ -40,8 +36,6 @@ export interface Settings {
     movies: string;
     tvShows: string;
     anime: string;
-    /** Cards added later, by the picture name in constants/boxOffice.ts. */
-    [slot: string]: string;
   };
   categories_config?: {
     id: string;
@@ -134,6 +128,10 @@ const defaultSettings: Settings = {
     buttonText: "Shop Now",
     buttonLink: "#products-section"
   },
+  telegram_config: {
+    token: "7719448492:AAGqzuFAFrGJHcqYA7BVYTALgU6le4ua_YQ",
+    chatId: ""
+  },
   categoryImages: {
     movies: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?q=80&w=1000&auto=format&fit=crop", // Camera/film
     tvShows: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?q=80&w=1000&auto=format&fit=crop", // Home theater/TV
@@ -157,7 +155,36 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     try {
       const data = await apiFetch('/api/settings');
       
-      const stickerSheetTemplates = resolveSheetTemplates(data);
+      let stickerSheetTemplates: StickerSheetTemplate[] = [];
+      if (data.stickerSheetTemplates) {
+        if (typeof data.stickerSheetTemplates === 'string') {
+          try { stickerSheetTemplates = JSON.parse(data.stickerSheetTemplates); } catch (e) {}
+        } else if (Array.isArray(data.stickerSheetTemplates)) {
+          stickerSheetTemplates = data.stickerSheetTemplates;
+        }
+      }
+
+      if (!stickerSheetTemplates || stickerSheetTemplates.length === 0) {
+        let single = data.stickerSheetTemplate;
+        if (typeof single === 'string') {
+          try { single = JSON.parse(single); } catch (e) {}
+        }
+        if (single) {
+          stickerSheetTemplates = [{
+            id: single.id || 'template-custom-1',
+            name: single.name || 'شيت A5 قياسي',
+            widthMm: single.widthMm || 148,
+            heightMm: single.heightMm || 210,
+            imageUrl: single.imageUrl || "",
+            safeArea: single.safeArea || { x: 10, y: 10, width: 128, height: 190 },
+            pricePerSheet: single.pricePerSheet || 100,
+            isDefault: true
+          }];
+        } else {
+          stickerSheetTemplates = DEFAULT_SHEET_TEMPLATES;
+        }
+      }
+
       const activeSingleTemplate = stickerSheetTemplates.find(t => t.isDefault) || stickerSheetTemplates[0];
 
       setSettings({
@@ -170,7 +197,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         stickerSheetTemplate: activeSingleTemplate,
         announcement: { ...defaultSettings.announcement, ...data.announcement },
         hero: { ...defaultSettings.hero, ...data.hero },
-        cinema_ads: Array.isArray(data.cinema_ads) ? data.cinema_ads : undefined,
+        telegram_config: { ...defaultSettings.telegram_config, ...data.telegram_config },
         youtube_channel_handle: data.youtube_channel_handle || "@clacket01",
         youtube_channel_id: data.youtube_channel_id || "UC-70ruCfZAEdtg9EWSy5Kwg",
         youtube_featured_video_id: data.youtube_featured_video_id || "",
@@ -225,8 +252,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         if (newSettings.hero) {
           updated.hero = { ...prev.hero, ...newSettings.hero };
         }
-        if (newSettings.cinema_ads !== undefined) {
-          updated.cinema_ads = newSettings.cinema_ads;
+        if (newSettings.telegram_config) {
+          updated.telegram_config = { ...prev.telegram_config, ...newSettings.telegram_config };
         }
         if (newSettings.youtube_channel_handle !== undefined) {
           updated.youtube_channel_handle = newSettings.youtube_channel_handle;

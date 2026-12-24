@@ -1,38 +1,159 @@
-import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
-import toast from "react-hot-toast";
-import { Door, Password } from "../components/Door";
+import React, { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { motion } from "motion/react";
+import { UserPlus, Phone, Lock, User, AlertCircle, Clapperboard } from "lucide-react";
+import { CinematicLoader } from "../components/CinematicLoader";
+import toast from "react-hot-toast";
 import { cn } from "../lib/utils";
-import { isValidEgyptianPhone, normalizeEgyptianPhone } from "../utils/phone";
 
-/** Saved in English, the way older accounts have them. */
-const TASTES: [string, string][] = [["Action", "أكشن"], ["Drama", "دراما"], ["Sci-Fi", "خيال علمي"], ["Horror", "رعب"], ["Comedy", "كوميدي"], ["Fantasy", "فانتازيا"], ["Cyberpunk", "سايبربانك"], ["Space", "فضاء"]];
+const GENRES = ["Sci-Fi", "Action", "Horror", "Drama", "Comedy", "Cyberpunk", "Fantasy", "Space"];
 
 export function Register() {
-  const [form, setForm] = useState({ name: "", phone: "", password: "" }), [tastes, setTastes] = useState<string[]>([]), [busy, setBusy] = useState(false), [failed, setFailed] = useState("");
-  const { register } = useAuth(), navigate = useNavigate();
-  const join = async (e: FormEvent) => {
-    e.preventDefault(); setFailed("");
-    if (!form.name.trim()) { setFailed("اكتب اسمك"); return; }
-    if (!isValidEgyptianPhone(form.phone)) { setFailed("اكتب رقم موبايل مصري من 11 رقم"); return; }
-    if (form.password.length < 6) { setFailed("كلمة السر لازم 6 حروف أو أرقام على الأقل"); return; }
-    setBusy(true);
-    try { await register({ ...form, name: form.name.trim(), favoriteGenres: tastes }); toast.success("حسابك جاهز، أهلًا بيك"); navigate("/account", { replace: true }); }
-    catch (error: any) { setFailed(/already registered/i.test(error.message) ? "الرقم ده عليه حساب قبل كده. ادخل بيه" : error.message || "الحساب ما اتعملش. جرّب تاني"); } finally { setBusy(false); }
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [favoriteGenres, setFavoriteGenres] = useState<string[]>([]);
+  
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  const toggleGenre = (genre: string) => {
+    setFavoriteGenres(prev => 
+      prev.includes(genre) 
+        ? prev.filter(g => g !== genre)
+        : [...prev, genre]
+    );
   };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      await register({ name, phone, password, favoriteGenres });
+      toast.success("Ticket secured! Please log in.");
+      navigate("/login");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to secure ticket.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <Door title="اعمل حساب" note="دقيقة واحدة، وأوردراتك تفضل معاك">
-      <form noValidate onSubmit={join} className="space-y-5">
-        <label className="block"><span className="mb-2 block text-lg font-black">اسمك</span><input required autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="order-field" /></label>
-        <label className="block"><span className="mb-2 block text-lg font-black">رقم الموبايل</span><input type="tel" inputMode="numeric" dir="ltr" required autoComplete="tel" placeholder="01xxxxxxxxx" value={form.phone} onChange={(e) => setForm({ ...form, phone: normalizeEgyptianPhone(e.target.value) })} className="order-field text-right" /></label>
-        <Password fresh value={form.password} set={(password) => setForm({ ...form, password })} />
-        <fieldset><legend className="mb-2 text-lg font-black">بتحب إيه؟ <span className="text-base font-medium text-brand-dark/80">اختياري</span></legend><div className="flex flex-wrap gap-2">{TASTES.map(([id, label]) => { const on = tastes.includes(id); return <button key={id} type="button" aria-pressed={on} onClick={() => setTastes(on ? tastes.filter((t) => t !== id) : [...tastes, id])} className={cn("h-11 rounded-full px-4 text-base font-bold transition-colors", on ? "bg-brand-primary text-white" : "bg-brand-card hover:bg-brand-light")}>{label}</button>; })}</div></fieldset>
-        {failed && <p role="alert" className="text-base font-bold leading-relaxed text-red-700">{failed}</p>}
-        <button disabled={busy} className="film-button w-full justify-center bg-brand-primary text-lg text-white hover:bg-brand-dark disabled:opacity-60">{busy && <Loader2 className="h-5 w-5 animate-spin" />}اعمل الحساب</button>
-      </form>
-      <p className="mt-6 text-lg font-medium">عندك حساب؟ <Link to="/login" className="font-black text-ink-700 underline underline-offset-4">ادخل من هنا</Link></p>
-    </Door>
+    <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-xl overflow-hidden rounded-3xl border border-brand-dark/10 bg-brand-card p-8 backdrop-blur-xl shadow-2xl"
+      >
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-primary/10 text-brand-primary">
+            <UserPlus className="h-8 w-8" />
+          </div>
+          <h1 className="font-brand text-3xl font-black uppercase tracking-tight text-brand-dark italic">
+            Get Your <span className="text-brand-primary">VIP Ticket</span>
+          </h1>
+          <p className="mt-2 text-sm text-brand-dark/60">Join the premiere and set your cinematic preferences.</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-brand-dark/50">Full Name</label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-brand-dark/60" />
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-xl border border-brand-dark/5 bg-brand-bg py-3 pl-11 pr-4 text-brand-dark placeholder:text-brand-dark/70 focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary transition-all"
+                  placeholder="Stanley Kubrick"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-brand-dark/60">Phone Number</label>
+              <div className="relative">
+                <Phone className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-brand-dark/60" />
+                <input
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full rounded-xl border border-brand-dark/5 bg-brand-bg py-3 pl-11 pr-4 text-brand-dark placeholder:text-brand-dark/70 focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary transition-all"
+                  placeholder="01234567890"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-[10px] font-black uppercase tracking-widest text-brand-dark/60">Password</label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-brand-dark/60" />
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-brand-dark/5 bg-brand-bg py-3 pl-11 pr-4 text-brand-dark placeholder:text-brand-dark/70 focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary transition-all"
+                placeholder="••••••••"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-4 border-t border-brand-dark/5">
+            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-brand-dark/60">
+              <Clapperboard className="h-4 w-4" />
+              Favorite Genres (Optional)
+            </label>
+            <p className="text-[10px] text-brand-dark/70">Help our AI recommend the best fits for you.</p>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {GENRES.map(genre => (
+                <button
+                  key={genre}
+                  type="button"
+                  onClick={() => toggleGenre(genre)}
+                  className={cn(
+                    "rounded-full border px-4 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all",
+                    favoriteGenres.includes(genre)
+                      ? "border-brand-primary bg-brand-primary/10 text-brand-primary shadow-[0_0_10px_rgba(58,134,255,0.1)]"
+                      : "border-brand-dark/5 bg-brand-bg text-brand-dark/60 hover:border-brand-primary/30 hover:text-brand-dark/20"
+                  )}
+                >
+                  {genre}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary py-3.5 text-xs font-black uppercase tracking-widest text-brand-dark transition-all hover:bg-brand-primary/80 disabled:opacity-50 shadow-[0_0_20px_rgba(58,134,255,0.3)]"
+          >
+            {isSubmitting ? (
+              <CinematicLoader size="sm" />
+            ) : (
+              "Secure Ticket"
+            )}
+          </button>
+        </form>
+
+        <p className="mt-8 text-center text-sm text-brand-dark/60">
+          Already have a ticket?{" "}
+          <Link to="/login" className="font-black text-brand-primary hover:text-brand-dark transition-colors">
+            Enter here
+          </Link>
+        </p>
+      </motion.div>
+    </div>
   );
 }

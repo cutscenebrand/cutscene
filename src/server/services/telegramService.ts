@@ -1,21 +1,18 @@
 import { db } from "../db";
 
-export async function getTelegramConfig(): Promise<{ token: string; chatId: string }> {
-  let token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
-  let chatId = (process.env.TELEGRAM_CHAT_ID || "").trim();
-
-  const result = await db.execute("SELECT value FROM settings WHERE key = 'telegram_config'");
-  if (result.rows.length > 0) {
-    const config = JSON.parse(result.rows[0].value as string);
-    if (config.token) token = String(config.token).trim();
-    if (config.chatId) chatId = String(config.chatId).trim();
-  }
-  return { token, chatId };
-}
-
 export async function sendTelegramNotification(message: string, phone?: string, retries = 3) {
   try {
-    const { token, chatId } = await getTelegramConfig();
+    // Fetch telegram settings from DB
+    const result = await db.execute("SELECT value FROM settings WHERE key = 'telegram_config'");
+    
+    let token = (process.env.TELEGRAM_BOT_TOKEN || "7719448492:AAGqzuFAFrGJHcqYA7BVYTALgU6le4ua_YQ").trim();
+    let chatId = (process.env.TELEGRAM_CHAT_ID || "").trim();
+
+    if (result.rows.length > 0) {
+      const config = JSON.parse(result.rows[0].value as string);
+      if (config.token) token = config.token.trim();
+      if (config.chatId) chatId = String(config.chatId).trim();
+    }
 
     if (!token || !chatId) {
       console.warn("⚠️ Telegram notification skipped: Token or Chat ID missing.");

@@ -1,72 +1,444 @@
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+
+import React, { useState, useEffect } from "react";
+import { X, ShoppingCart, Loader2, Play, Pause, Film, Scissors } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 import { useNavigate } from "react-router-dom";
-import { Scissors, ShoppingCart, X } from "lucide-react";
-import toast from "react-hot-toast";
 import { useCart } from "../context/CartContext";
-import { useSettings } from "../context/SettingsContext";
 import { apiFetch } from "../lib/api";
-import { cn } from "../lib/utils";
-import { Cut } from "../live/Cut";
-import { choicesOf, keepSize, mySize } from "../lib/choices";
-import { announce } from "../lib/toCart";
-import { getOriginalNotebookPrice } from "../utils/notebookOffer";
+import { cn, getDirectDriveLink } from "../lib/utils";
 import { CinematicLoader } from "./CinematicLoader";
-import { MusicLink } from "./MusicLink";
-import { egp } from "./OrderItems";
+import { useSettings } from "../context/SettingsContext";
+import { EidCountdown } from "./EidCountdown";
+import { NotebookCountdownTimer } from "./NotebookCountdownTimer";
+import { getEffectiveNotebookPrice, getOriginalNotebookPrice, getNotebookSavings, getNotebookOfferStatus } from "../utils/notebookOffer";
+import toast from "react-hot-toast";
 
-const says = (product: any, ...words: string[]) => [product.category, product.title, ...[].concat(product.genres ?? [])].some((v) => words.some((w) => String(v || "").toLowerCase().includes(w)));
-
-/** A closer look without leaving the page: the thing itself, its sizes, and the cart. */
-export function QuickViewModal({ productId, isOpen, onClose }: { productId: string; isOpen: boolean; onClose: () => void }) {
-  const [product, setProduct] = useState<any>(null), [size, setSize] = useState("");
-  const { addToCart } = useCart(), { settings } = useSettings(), navigate = useNavigate(), close = useRef(onClose), box = useRef<HTMLDivElement>(null);
-  close.current = onClose;
-
-  useEffect(() => {
-    if (!isOpen) return;
-    let live = true; setProduct(null); setSize("");
-    apiFetch(`/api/products/${productId}`).then((p) => live && setProduct(p)).catch(() => { toast.error("المنتج ما فتحش. جرّب تاني"); close.current(); });
-    const key = (e: KeyboardEvent) => e.key === "Escape" && close.current(), before = document.activeElement as HTMLElement | null;
-    document.body.style.overflow = "hidden"; window.addEventListener("keydown", key); box.current?.focus();
-    return () => { live = false; document.body.style.overflow = ""; window.removeEventListener("keydown", key); before?.focus?.(); };
-  }, [isOpen, productId]);
-  if (!isOpen) return null;
-
-  const offer = settings?.notebook_offer_enabled !== false, notebook = product && says(product, "notebook", "نوت بوك"), poster = product?.isGallery, sticker = product && !notebook && says(product, "sticker", "استيكر");
-  const kind = poster ? "poster" : notebook ? "notebook" : sticker ? "sticker" : "garment", choices = product ? choicesOf(product, kind, offer) : [], sizes = choices.length > 1 ? choices.map((c) => c.size) : [];
-  const mine = mySize(), chosen = size || (mine && sizes.includes(mine) ? mine : sizes.includes("M") ? "M" : choices[0]?.size) || "M";
-  const priceOf = (s: string) => choices.find((c) => c.size === s)?.price ?? 0, was = notebook && getOriginalNotebookPrice(chosen) > priceOf(chosen) ? getOriginalNotebookPrice(chosen) : 0;
-  const picture = product && ((product.hasColorVariants && product.colors?.[0]?.image) || product.images?.main || product.image || "");
-  const add = () => {
-    const item = { productId: product.id, title: product.title, price: priceOf(chosen), image: product.images?.main || product.image, size: chosen, quantity: 1 };
-    if (kind === "garment" && sizes.length) keepSize(chosen);
-    addToCart(item); announce({ item, kind, picture, from: box.current?.querySelector("img")?.getBoundingClientRect() }); onClose();
-  };
-  const leave = (to: string) => { onClose(); navigate(to); };
-
-  return createPortal(
-    <div dir="rtl" onClick={(e) => e.stopPropagation()} className="fixed inset-0 z-[90] flex items-end justify-center text-right text-brand-dark md:items-center md:p-6">
-      <div className="absolute inset-0 bg-brand-dark/75" onClick={onClose} />
-      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={product?.title ?? "نظرة سريعة"} className="relative grid max-h-[94dvh] w-full max-w-4xl overflow-y-auto rounded-t-[2rem] bg-white outline-none md:grid-cols-2 md:rounded-[2rem]">
-        <button onClick={onClose} aria-label="اقفل" className="absolute left-4 top-4 z-40 grid h-11 w-11 place-items-center rounded-full bg-white transition-colors hover:bg-brand-dark hover:text-white"><X className="h-5 w-5" /></button>
-        {!product ? <div className="grid h-96 place-items-center md:col-span-2"><CinematicLoader size="lg" /></div> : <>
-          <QuickPicture kind={kind} picture={picture} title={product.title} />
-          <div className="flex flex-col p-5 md:p-8">
-            <h2 className="font-brand text-2xl font-black leading-snug md:pl-12 md:text-3xl"><bdi>{product.title}</bdi></h2>
-            <p className="mt-2 flex items-baseline gap-3"><span className="text-3xl font-black tabular-nums text-ink-700">{egp(priceOf(chosen))}</span>{was > 0 && <s className="text-lg font-medium text-brand-dark/75">{egp(was)}</s>}</p>
-            {was > 0 && <p className="mt-1 text-base font-medium">سعر العرض لما تطلب 2 نوت بوك أو أكتر</p>}
-            {sizes.length > 0 && <fieldset className="mt-5"><legend className="mb-2 text-lg font-black">{notebook ? "عدد الورق" : "المقاس"}</legend><div className="flex flex-wrap gap-2">{sizes.map((s) => <button key={s} aria-pressed={s === chosen} onClick={() => setSize(s)} className={cn("min-h-12 min-w-14 rounded-2xl px-5 text-lg font-black transition-colors", s === chosen ? "bg-brand-dark text-white" : "bg-brand-card hover:bg-brand-light")}><bdi dir={poster ? "ltr" : undefined}>{s.replace("*", " × ")}</bdi></button>)}</div></fieldset>}
-            {product.spotifyUrl && <div className="mt-5"><MusicLink link={product.spotifyUrl} className="rounded-2xl" /></div>}
-            <div className="mt-auto space-y-2 pt-6">
-              {!product.isComingSoon && <button onClick={add} className="film-button w-full justify-center bg-brand-primary text-lg text-white hover:bg-brand-dark"><ShoppingCart className="h-5 w-5" /> {settings?.eid_offer_enabled ? "احجز دلوقتي" : "حطه في السلة"}</button>}
-              {sticker && <button onClick={() => leave("/create-your-sheet")} className="film-button w-full justify-center bg-brand-light hover:bg-brand-dark hover:text-white"><Scissors className="h-5 w-5" /> اعمل شيت كامل</button>}
-              <button onClick={() => leave(`/product/${productId}`)} className="film-button w-full justify-center bg-brand-card hover:bg-brand-light">كل التفاصيل</button>
-            </div>
-          </div>
-        </>}
-      </div>
-    </div>, document.body);
+interface QuickViewModalProps {
+  productId: string;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
-const QuickPicture = ({ kind, picture, title }: { kind: "poster" | "notebook" | "sticker" | "garment"; picture: string; title: string }) => <div role="img" aria-label={title} className="h-72 md:h-full md:min-h-[30rem]"><Cut kind={kind} picture={picture} /></div>;
+export function QuickViewModal({ productId, isOpen, onClose }: QuickViewModalProps) {
+  const [product, setProduct] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedSize, setSelectedSize] = useState<string>("M");
+  const [posterSize, setPosterSize] = useState<string>("20*30");
+  const [notebookSheets, setNotebookSheets] = useState<string>("25 ورقة");
+  const [isPlaying, setIsPlaying] = useState(false);
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+  const { addToCart } = useCart();
+  const { settings } = useSettings();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isOpen && productId) {
+      setLoading(true);
+      apiFetch(`/api/products/${productId}`)
+        .then(data => {
+          setProduct({
+            ...data,
+            image: data.images?.main,
+            trailerVideo: data.images?.trailer
+          });
+          setLoading(false);
+        })
+        .catch(err => {
+          toast.error("Failed to load product details");
+          setLoading(false);
+          onClose();
+        });
+    }
+  }, [isOpen, productId, onClose]);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.play().catch(() => {});
+      } else {
+        videoRef.current.pause();
+      }
+    }
+  }, [isPlaying]);
+
+  const handleAddToCart = () => {
+    if (!product) return;
+
+    const isNotebookOfferActive = settings?.notebook_offer_enabled !== false;
+    const activePrice = product.isGallery
+      ? (posterSize === "20*30" ? 150 : 250)
+      : isNotebook
+      ? getEffectiveNotebookPrice(notebookSheets, 2, isNotebookOfferActive)
+      : product.price;
+
+    addToCart({
+      productId: product.id,
+      title: product.title,
+      price: activePrice,
+      image: product.image,
+      size: product.isGallery ? posterSize : isNotebook ? notebookSheets : selectedSize,
+      quantity: 1,
+    });
+    toast.success(`${product.title} added to cart!`);
+    onClose();
+  };
+
+  const handleViewFullDetails = () => {
+    onClose();
+    navigate(`/product/${productId}`);
+  };
+
+  const isWhiteProduct = product?.title?.toLowerCase().includes('white') || 
+    product?.title?.includes('أبيض') ||
+    product?.genres?.some((g: string) => g.toLowerCase().includes('white') || g.includes('أبيض'));
+
+  const productGenresArr = Array.isArray(product?.genres) ? product.genres : [product?.genres || ""];
+  const isNotebook = product?.category === "notebooks" || product?.category === "notebook" || productGenresArr.some((g: any) => {
+    const str = String(g || '').toLowerCase();
+    return str.includes("notebook") || str.includes("نوت بوك");
+  }) || String(product?.title || '').toLowerCase().includes("notebook") || String(product?.title || '').toLowerCase().includes("نوت بوك");
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 text-brand-dark">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+          />
+          
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            className={cn(
+              "relative w-full max-w-4xl overflow-hidden rounded-3xl shadow-2xl flex flex-col md:flex-row max-h-[90vh] z-10 transition-colors duration-500",
+              "bg-brand-card"
+            )}
+          >
+            <button
+              onClick={onClose}
+              className={cn(
+                "absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-all shadow-sm",
+                "bg-white/80 text-gray-900 hover:bg-white"
+              )}
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {loading ? (
+              <div className="flex w-full items-center justify-center p-20">
+                <CinematicLoader size="lg" label="Scene Loading" />
+              </div>
+            ) : product ? (
+              <>
+                {/* Media Section */}
+                <div className={cn(
+                  "relative w-full md:w-1/2 h-64 md:h-auto",
+                  (product.isGallery || isNotebook) ? "p-0" : "p-4",
+                  "bg-transparent"
+                )}>
+                  <img
+                    src={getDirectDriveLink(product.image?.startsWith('http') || product.image?.startsWith('/') ? product.image : `/${product.image}`)}
+                    alt={product.title}
+                    className={cn(
+                      "absolute inset-0 h-full w-full transition-opacity duration-500",
+                      (product.isGallery || isNotebook) ? "object-cover p-0" : "object-contain p-4",
+                      isPlaying ? "opacity-0" : "opacity-100"
+                    )}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      e.currentTarget.src = '/placeholder-product.svg';
+                    }}
+                  />
+                  {product.trailerVideo && (
+                    <video
+                      ref={videoRef}
+                      src={product.trailerVideo}
+                      muted
+                      loop
+                      playsInline
+                      className={cn(
+                        "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
+                        isPlaying ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                  )}
+                  {product.trailerVideo && (
+                    <button
+                      onClick={() => setIsPlaying(!isPlaying)}
+                      className={cn(
+                        "absolute bottom-4 left-4 z-10 flex h-12 w-12 items-center justify-center rounded-full backdrop-blur-md transition-all shadow-lg",
+                        "bg-white/80 text-gray-900 hover:bg-brand-primary hover:text-white"
+                      )}
+                    >
+                      {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+                    </button>
+                  )}
+                </div>
+
+                {/* Details Section */}
+                <div className="flex w-full md:w-1/2 flex-col p-6 md:p-8 overflow-y-auto bg-white">
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {product.isGallery && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-primary/10 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-primary shadow-sm border border-brand-primary/20">
+                        <Film className="h-3 w-3" /> Gallery
+                      </span>
+                    )}
+                    {product.genres?.map((genre: string) => (
+                      <span 
+                        key={genre} 
+                        className={cn(
+                          "text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full border",
+                          "bg-gray-100 text-gray-700 border-gray-200"
+                        )}
+                      >
+                        {genre}
+                      </span>
+                    ))}
+                  </div>
+
+                  <h2 className={cn(
+                    "font-brand text-2xl md:text-3xl font-black tracking-tight mb-2",
+                    "text-gray-900"
+                  )}>
+                    {product.title}
+                  </h2>
+                  
+                  <div className="flex items-center justify-between mb-4">
+                    {isNotebook ? (
+                      (() => {
+                        const currentPrice = getEffectiveNotebookPrice(notebookSheets);
+                        const originalPrice = getOriginalNotebookPrice(notebookSheets);
+                        const savings = getNotebookSavings(notebookSheets);
+                        const isOffer = savings > 0;
+                        return (
+                          <div className="flex items-baseline gap-3">
+                            <span className={cn(
+                              "font-sans text-2xl font-black",
+                              isOffer ? "text-orange-500" : "text-gray-900"
+                            )}>
+                              {currentPrice} ج.م
+                            </span>
+                            {isOffer && (
+                              <span className="text-sm line-through text-gray-400 font-mono">
+                                {originalPrice} ج.م
+                              </span>
+                            )}
+                            {isOffer && (
+                              <span className="text-[10px] font-bold text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">
+                                🔥 سعر العرض (عند طلب 2+)
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <span className={cn(
+                        "font-sans text-2xl font-black",
+                        "text-gray-900"
+                      )}>
+                        {product.isGallery 
+                          ? (posterSize === "20*30" ? "150" : "250")
+                          : product.price?.toLocaleString('ar-EG')} ج.م
+                      </span>
+                    )}
+                  </div>
+
+                  {product.spotifyUrl && (
+                    <div className="mb-6">
+                      <iframe 
+                        src={product.spotifyUrl.replace('open.spotify.com', 'open.spotify.com/embed')} 
+                        width="100%" 
+                        height="80" 
+                        frameBorder="0" 
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                        loading="lazy"
+                        className="rounded-xl shadow-sm"
+                      ></iframe>
+                    </div>
+                  )}
+
+                  {isNotebook ? (
+                    <div className="mb-8 space-y-3">
+                      <NotebookCountdownTimer variant="compact" />
+
+                      <div className="flex items-center justify-between">
+                        <span className={cn(
+                          "text-xs font-bold",
+                          "text-gray-600"
+                        )}>
+                          اختر عدد الأوراق (Select Sheet Count)
+                        </span>
+                        <span className="text-[10px] font-bold text-orange-600">
+                          🔥 عرض الأسبوع
+                        </span>
+                      </div>
+                      <div className="flex gap-3">
+                        {[
+                          { sheets: "25 ورقة", original: 50, promo: 35, savings: 15 },
+                          { sheets: "50 ورقة", original: 70, promo: 45, savings: 25 }
+                        ].map((opt) => {
+                          const offer = getNotebookOfferStatus(settings?.notebook_offer_enabled !== false);
+                          const isSelected = notebookSheets === opt.sheets;
+                          const price = offer.isActive ? opt.promo : opt.original;
+
+                          return (
+                            <button
+                              key={opt.sheets}
+                              onClick={() => setNotebookSheets(opt.sheets)}
+                              className={cn(
+                                "flex flex-col items-center justify-center flex-1 py-2.5 px-3 rounded-xl border text-sm font-bold transition-all gap-0.5",
+                                isSelected
+                                  ? "border-brand-primary bg-brand-primary text-white shadow-md"
+                                  : "border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300"
+                              )}
+                            >
+                              <span>{opt.sheets}</span>
+                              <div className="flex items-center gap-1.5 text-xs">
+                                {offer.isActive && (
+                                  <span className={cn(
+                                    "line-through text-[11px] font-mono",
+                                    isSelected ? "text-white/60" : "text-gray-400"
+                                  )}>
+                                    {opt.original}ج
+                                  </span>
+                                )}
+                                <span className={cn(
+                                  "font-black font-sans",
+                                  isSelected ? "text-white" : "text-orange-600"
+                                )}>
+                                  {price} ج.م
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="p-2 rounded-lg bg-orange-50 border border-orange-200 text-[11px] text-orange-800 text-center font-medium">
+                        ✌️ سعر العرض يطبق تلقائياً عند طلب 2 نوت بوك أو أكثر
+                      </div>
+                    </div>
+                  ) : product.isGallery ? (
+                    <div className="mb-8">
+                      <div className="mb-3 flex items-center justify-between">
+                        <span className={cn(
+                          "text-xs font-bold",
+                          "text-gray-500"
+                        )}>
+                          Select Poster Size (اختر مقاس البوستر)
+                        </span>
+                      </div>
+                      <div className="flex gap-3">
+                        {["20*30", "40*60"].map((size: string) => {
+                          return (
+                            <button
+                              key={size}
+                              onClick={() => setPosterSize(size)}
+                              className={cn(
+                                "flex h-12 flex-1 items-center justify-center rounded-xl border text-sm font-bold transition-all",
+                                posterSize === size
+                                  ? "border-brand-primary bg-brand-primary text-white shadow-md"
+                                  : "border-gray-200 bg-gray-50 text-gray-600 hover:border-gray-300 hover:text-gray-900"
+                              )}
+                            >
+                              {size}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : (!product.isGallery && product.availableSizes && product.availableSizes.length > 0 && !["Stickers", "Mugs", "Water Bottles", "Wristbands", "Notebooks", "Notebook"].some(c => {
+                    const genresArr = Array.isArray(product.genres) ? product.genres : [product.genres];
+                    return genresArr.some((g: any) => String(g).toLowerCase().includes(c.toLowerCase()));
+                  })) && (
+                    <div className="mb-8">
+                      <div className="mb-3 flex items-center justify-between">
+                        <span className={cn(
+                          "text-xs font-bold",
+                          "text-gray-500"
+                        )}>
+                          Select Size
+                        </span>
+                      </div>
+                      <div className="flex gap-3">
+                        {product.availableSizes.map((size: string) => {
+                          return (
+                            <button
+                              key={size}
+                              onClick={() => setSelectedSize(size as any)}
+                              className={cn(
+                                "flex h-12 flex-1 items-center justify-center rounded-xl border text-sm font-bold transition-all",
+                                selectedSize === size
+                                  ? "border-brand-primary bg-brand-primary text-white shadow-md"
+                                  : "border-gray-200 bg-gray-50 text-gray-600 hover:border-gray-300 hover:text-gray-900"
+                              )}
+                            >
+                              {size}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {settings?.eid_offer_enabled && (
+                    <div className="mb-4">
+                      <EidCountdown size="sm" />
+                    </div>
+                  )}
+
+                  <div className="mt-auto flex flex-col gap-3">
+                    {(() => {
+                      const genresArr = Array.isArray(product.genres) ? product.genres : [product.genres];
+                      const isSticker = genresArr.some((g: any) => {
+                        const str = String(g || '').toLowerCase();
+                        return str.includes("sticker") || str.includes("استيكر");
+                      });
+                      if (isSticker) {
+                        return (
+                          <button
+                            onClick={() => {
+                              onClose();
+                              navigate("/create-your-sheet");
+                            }}
+                            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-brand-primary via-emerald-500 to-brand-primary py-3.5 text-sm font-black text-white transition-all hover:opacity-95 shadow-md uppercase tracking-wider italic"
+                          >
+                            <Scissors className="h-4 w-4" />
+                            Make Your Sheet ✂️ (اصنع شيتك)
+                          </button>
+                        );
+                      }
+                      return null;
+                    })()}
+                    <button
+                      onClick={handleAddToCart}
+                      className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-primary py-4 text-sm font-bold text-white transition-all hover:bg-brand-primary/90 active:scale-[0.98] shadow-lg"
+                    >
+                      <ShoppingCart className="h-5 w-5" />
+                      {settings?.eid_offer_enabled ? "حجز مسبق (Pre-Order)" : "Add to Cart"}
+                    </button>
+                    <button
+                      onClick={handleViewFullDetails}
+                      className={cn(
+                        "flex w-full items-center justify-center gap-2 rounded-2xl border py-4 text-sm font-bold transition-all active:scale-[0.98]",
+                        "border-gray-200 bg-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900"
+                      )}
+                    >
+                      View Full Details
+                    </button>
+                  </div>
+                </div>
+              </>
+            ) : null}
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+
+  );
+}

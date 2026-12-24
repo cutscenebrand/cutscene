@@ -1,55 +1,92 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { ProductCard, type Product } from "./ProductCard";
 import { apiFetch } from "../lib/api";
-import { filmLink, kindOf, worldOf } from "../worlds/worlds";
-import { ProductCard } from "./ProductCard";
-import { ProductSkeleton } from "./ProductSkeleton";
+import { Sparkles } from "lucide-react";
+import { CinematicLoader } from "./CinematicLoader";
 
-/** One large piece and four around it. */
-const SHOWN = 5;
-const filmOf = (p: any): string => worldOf(p)?.name ?? String(p.franchise || p.collection_name || "").trim();
-const spread = (id: string) => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-
-/** Pieces to go with this one: the same film first, one of every kind before a second of any, then what is closest to it. */
-function goesWith(product: any, all: any[]) {
-  const film = filmOf(product), kind = kindOf(product), genres: string[] = product.genres ?? [];
-  const pool = all.filter((p) => p.id !== product.id && !p.isHidden && !p.isComingSoon && (p.images?.main || p.image) && (p.isGallery || Number(p.price) > 0))
-    .map((p) => ({ p, kind: kindOf(p), same: Boolean(film) && filmOf(p) === film, near: (p.genres ?? []).filter((g: string) => genres.includes(g)).length, turn: spread(product.id + p.id) }))
-    .sort((a, b) => Number(b.same) - Number(a.same) || b.near - a.near || a.turn - b.turn);
-  const taken: typeof pool = [], count = (k: string) => taken.filter((t) => t.kind === k).length;
-  for (const group of [pool.filter((x) => x.same), pool.filter((x) => !x.same)]) {
-    const left = [...group];
-    while (left.length && taken.length < SHOWN) {
-      const least = Math.min(...left.map((x) => count(x.kind) + (x.kind === kind ? 0.5 : 0)));
-      taken.push(...left.splice(left.findIndex((x) => count(x.kind) + (x.kind === kind ? 0.5 : 0) === least), 1));
-    }
-  }
-  // Something to wear makes the best large picture.
-  const lead = Math.max(0, taken.findIndex((x) => x.kind === "garment" && x.same));
-  taken.unshift(...taken.splice(lead, 1));
-  return { film: taken.filter((x) => x.same).length >= 3 ? film : "", products: taken.map((x) => x.p) };
+interface ProductRecommendationsProps {
+  currentProductId: string;
+  genres: string[];
 }
 
-export function ProductRecommendations({ product }: { product: any }) {
-  const [found, setFound] = useState<ReturnType<typeof goesWith> | null>(null);
+export function ProductRecommendations({
+  currentProductId,
+  genres,
+}: ProductRecommendationsProps) {
+  const [recommendations, setRecommendations] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    let live = true;
-    apiFetch("/api/products").then((all: any) => live && setFound(goesWith(product, Array.isArray(all) ? all : all.products ?? []))).catch(() => live && setFound({ film: "", products: [] }));
-    return () => { live = false; };
-  }, [product]);
-  if (found && !found.products.length) return null;
+    const fetchRecommendations = async () => {
+      try {
+        const allProducts = await apiFetch("/api/products");
+
+        const formattedProducts: Product[] = allProducts.map((p: any) => ({
+          id: p.id,
+          title: p.title,
+          price: p.price,
+          image: p.images?.main,
+          trailerVideo: p.images?.trailer,
+          rating: p.rating || 0,
+          isBoxOfficeHit: p.isBoxOfficeHit || false,
+          genres: p.genres || [],
+        }));
+
+        // Filter out current product
+        const otherProducts = formattedProducts.filter(
+          (p) => p.id !== currentProductId,
+        );
+
+        // Score products based on genre overlap
+        const scoredProducts = otherProducts.map((p) => {
+          const overlap = p.genres.filter((g) => genres.includes(g)).length;
+          return { ...p, score: overlap };
+        });
+
+        // Sort by score (descending), then by rating (descending)
+        scoredProducts.sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return b.rating - a.rating;
+        });
+
+        // Take top 4
+        setRecommendations(scoredProducts.slice(0, 4));
+      } catch (err) {
+        console.error("Failed to load recommendations", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (currentProductId) {
+      fetchRecommendations();
+    }
+  }, [currentProductId, genres]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-20">
+        <CinematicLoader size="lg" label="Scanning the Archives" />
+      </div>
+    );
+  }
+
+  if (recommendations.length === 0) return null;
 
   return (
-    <section dir="rtl" className="@container text-right">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 md:mb-8">
-        <h2 className="font-brand text-3xl font-black leading-tight text-brand-dark md:text-5xl md:leading-tight">{found?.film ? <>كمّل عالم <bdi className="text-brand-primary">{found.film}</bdi></> : "هتعجبك كمان"}</h2>
-        <Link to={found?.film ? filmLink(found.film) : "/shop"} className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-dark px-6 font-bold text-white transition-colors hover:bg-brand-primary">{found?.film ? "ادخل العالم" : "كل المنتجات"} <ArrowLeft className="h-4 w-4" /></Link>
+    <div className="mt-12 border-t border-gray-100 pt-12">
+      <div className="flex items-center gap-3 mb-8">
+        <Sparkles className="h-6 w-6 text-brand-primary" />
+        <h2 className="font-brand text-2xl font-black tracking-tight text-brand-dark">
+          Cinematic Recommendations
+        </h2>
       </div>
-      <div dir="ltr" className="store-wall grid grid-cols-2 @2xl:grid-cols-4">
-        {found ? found.products.map((p, i) => <div key={p.id} className={i ? "" : "col-span-2 @2xl:row-span-2"}><ProductCard product={{ ...p, image: p.images?.main || p.image }} big={!i} /></div>)
-          : Array.from({ length: SHOWN }, (_, i) => <div key={i} className={i ? "" : "col-span-2 @2xl:row-span-2"}><ProductSkeleton /></div>)}
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+        {recommendations.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
       </div>
-    </section>
+    </div>
   );
 }

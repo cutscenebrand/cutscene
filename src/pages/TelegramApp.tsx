@@ -76,18 +76,14 @@ export function TelegramApp() {
   const [expandedOrders, setExpandedOrders] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    // Telegram's own script is asked for here only, so the shop never waits for it.
-    const script = document.createElement("script");
-    script.src = "https://telegram.org/js/telegram-web-app.js";
-    script.onload = () => {
-      const tg = (window as any).Telegram?.WebApp;
-      if (!tg) return;
+    // Notify Telegram WebApp ready if available
+    if ((window as any).Telegram?.WebApp) {
+      const tg = (window as any).Telegram.WebApp;
       tg.ready();
       tg.expand();
       if (tg.setHeaderColor) tg.setHeaderColor("#090d16");
       if (tg.setBackgroundColor) tg.setBackgroundColor("#090d16");
-    };
-    document.head.append(script);
+    }
     fetchTelegramOrders();
   }, []);
 
@@ -555,7 +551,7 @@ export function TelegramApp() {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <img referrerPolicy="no-referrer"
+                                <img
                                   src={getImageUrl(item.product?.images?.main)}
                                   alt=""
                                   className="w-full h-full object-cover"

@@ -166,7 +166,7 @@ export function VibeSearch() {
                         className="flex w-full items-center gap-4 rounded-2xl p-3 text-left transition-all hover:bg-white/5 group"
                       >
                         <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-black border border-white/10">
-                          <img referrerPolicy="no-referrer" 
+                          <img 
                             src={(product.images?.main || product.image)?.startsWith('http') || (product.images?.main || product.image)?.startsWith('/') ? (product.images?.main || product.image) : `/${product.images?.main || product.image}`} 
                             alt={product.title} 
                             className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500" 

@@ -1,11 +1,10 @@
-import { STATUSES, statusOf } from "../../constants/orderStatus";
 import { Response } from "express";
 import { AuthRequest } from "../middleware/authMiddleware";
 import { db } from "../db";
 import Stripe from "stripe";
 import crypto from "crypto";
 import { getImageUrl } from "../../lib/utils";
-import { priceOrder, cleanShipping, OrderError } from "../services/orderPricing";
+import { SHIPPING_RATES } from "../../constants/shipping";
 
 let stripeClient: Stripe | null = null;
 
@@ -24,6 +23,203 @@ function getStripe(): Stripe {
 
 
 
+async function calculateServerTotal(items: any[], promoCode?: string | null, shippingDetails?: any | null, tx?: any) {
+  const runner = tx || db;
+  let subtotal = 0;
+  const processedItems = [];
+  let hasFreePoster = false;
+
+  for (const item of items) {
+    let itemPrice = 0;
+    const itemQty = Math.max(1, Number(item.quantity) || 1);
+    const prodId = String(item.product || item.productId || item.id || "custom-item");
+
+    if (prodId === "free-eid-poster" || item.price === 0 || String(item.title || "").includes("Gift") || String(item.title || "").includes("هدية")) {
+      if (hasFreePoster) {
+        continue;
+      }
+      item.quantity = 1;
+      itemPrice = 0;
+      hasFreePoster = true;
+
+      // Ensure the "free-eid-poster" product exists in DB for foreign key
+      try {
+        const posterResult = await runner.execute({
+          sql: "SELECT id FROM products WHERE id = 'free-eid-poster'",
+        });
+        if (posterResult.rows.length === 0) {
+          await runner.execute({
+            sql: `INSERT OR IGNORE INTO products (id, title, description, price, image_main)
+                  VALUES (?, ?, ?, ?, ?)`,
+            args: ["free-eid-poster", "🎁 بوستر هدية مجانية", "بوستر هدية مجانية مع الطلب", 0, ""]
+          });
+        }
+      } catch (e) {
+        console.warn("Non-blocking product check for free poster:", e);
+      }
+    } else if (prodId === "custom-sticker-sheet") {
+      itemPrice = 100;
+      if (item.price && Number(item.price) > 0) {
+        itemPrice = Number(item.price);
+      } else {
+        try {
+          if (item.customText) {
+            const parsed = typeof item.customText === "string" ? JSON.parse(item.customText) : item.customText;
+            if (parsed.templateId === "template-a4-mega") {
+              itemPrice = 180;
+            } else if (parsed.templateId === "template-a3-ultra") {
+              itemPrice = 320;
+            } else {
+              itemPrice = 100;
+            }
+          }
+        } catch (e) {}
+      }
+      try {
+        const sheetResult = await runner.execute({
+          sql: "SELECT id FROM products WHERE id = 'custom-sticker-sheet'",
+        });
+        if (sheetResult.rows.length === 0) {
+          await runner.execute({
+            sql: `INSERT OR IGNORE INTO products (id, title, description, price, image_main)
+                  VALUES (?, ?, ?, ?, ?)`,
+            args: ["custom-sticker-sheet", "شيت استيكرات مخصص", "شيت استيكرات يتم تصميمه من قبل العميل", 100, ""]
+          });
+        }
+      } catch (e) {
+        console.warn("Non-blocking product check for custom sheet:", e);
+      }
+    } else if (prodId.startsWith("bundle-")) {
+      itemPrice = Number(item.price || 0);
+      try {
+        const bundleResult = await runner.execute({
+          sql: "SELECT id FROM products WHERE id = ?",
+          args: [prodId],
+        });
+        if (bundleResult.rows.length === 0) {
+          await runner.execute({
+            sql: `INSERT OR IGNORE INTO products (id, title, description, price, image_main)
+                  VALUES (?, ?, ?, ?, ?)`,
+            args: [
+              prodId,
+              item.title || "بندل مخصص",
+              "بندل منتجات مخصصة من العميل",
+              itemPrice,
+              typeof item.image === "string" ? item.image : (item.image?.main || "")
+            ]
+          });
+        }
+      } catch (e) {
+        console.warn("Non-blocking product check for bundle:", e);
+      }
+    } else {
+      let foundDbProduct = false;
+      try {
+        const productResult = await runner.execute({
+          sql: "SELECT id, price, title, image_main FROM products WHERE id = ?",
+          args: [prodId],
+        });
+
+        if (productResult.rows.length > 0) {
+          foundDbProduct = true;
+          const dbPrice = Number(productResult.rows[0].price);
+          if (item.price !== undefined && item.price !== null && !isNaN(Number(item.price)) && Number(item.price) >= 0) {
+            itemPrice = Number(item.price);
+          } else {
+            itemPrice = dbPrice;
+          }
+        }
+      } catch (e) {
+        console.warn("Product select warning:", e);
+      }
+
+      if (!foundDbProduct) {
+        itemPrice = Number(item.price || 0);
+        try {
+          await runner.execute({
+            sql: `INSERT OR IGNORE INTO products (id, title, description, price, image_main)
+                  VALUES (?, ?, ?, ?, ?)`,
+            args: [
+              prodId,
+              item.title || "منتج",
+              typeof item.customText === "string" ? item.customText : "طلب منتج",
+              itemPrice,
+              typeof item.image === "string" ? item.image : (item.image?.main || "")
+            ]
+          });
+        } catch (e) {
+          console.warn("Non-blocking product insert fallback:", e);
+        }
+      }
+    }
+
+    subtotal += itemPrice * itemQty;
+    processedItems.push({
+      ...item,
+      product: prodId,
+      productId: prodId,
+      quantity: itemQty,
+      price: itemPrice
+    });
+  }
+
+  let discountAmount = 0;
+  let isFreeShipping = false;
+
+  if (promoCode) {
+    try {
+      const couponResult = await runner.execute({
+        sql: "SELECT * FROM coupons WHERE UPPER(code) = UPPER(?)",
+        args: [promoCode],
+      });
+      if (couponResult.rows.length > 0) {
+        const coupon = couponResult.rows[0];
+        const isActive = coupon.is_active === 1 || coupon.is_active === true || String(coupon.is_active) === "1";
+        const isExpired = coupon.expiry_date ? new Date(coupon.expiry_date) < new Date() : false;
+        const matchesMin = subtotal >= Number(coupon.min_purchase || 0);
+
+        if (isActive && !isExpired && matchesMin) {
+          const val = Number(coupon.discount_value);
+          if (coupon.discount_type === "percentage") {
+            discountAmount = (subtotal * val) / 100;
+          } else if (coupon.discount_type === "fixed") {
+            discountAmount = Math.min(val, subtotal);
+          } else if (coupon.discount_type === "free_shipping") {
+            isFreeShipping = true;
+          } else if (coupon.discount_type === "b2g1") {
+            const flatPrices: number[] = [];
+            for (const it of processedItems) {
+              for (let q = 0; q < it.quantity; q++) {
+                flatPrices.push(it.price);
+              }
+            }
+            flatPrices.sort((a, b) => a - b);
+            const freeCount = Math.floor(flatPrices.length / 3);
+            discountAmount = flatPrices.slice(0, freeCount).reduce((sum, p) => sum + p, 0);
+          }
+        }
+      }
+    } catch (couponErr) {
+      console.warn("Coupon validation non-blocking warning:", couponErr);
+    }
+  }
+
+  let shippingCost = 0;
+  if (shippingDetails && shippingDetails.governorate && !isFreeShipping) {
+    shippingCost = SHIPPING_RATES[shippingDetails.governorate] || 0;
+  }
+
+  const finalTotal = Math.max(0, subtotal - discountAmount + shippingCost);
+
+  return {
+    subtotal,
+    discountAmount,
+    shippingCost,
+    finalTotal,
+    processedItems
+  };
+}
+
 export const createPaymentIntent = async (req: AuthRequest, res: Response) => {
   try {
     const { items, promoCode, shippingDetails } = req.body;
@@ -32,7 +228,7 @@ export const createPaymentIntent = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ message: "No items in the cart." });
     }
 
-    const { finalTotal } = await priceOrder(items, promoCode || null, shippingDetails?.governorate || null);
+    const { finalTotal } = await calculateServerTotal(items, promoCode || null, shippingDetails || null);
 
     if (finalTotal <= 0) {
       return res.status(400).json({ message: "Invalid amount" });
@@ -49,7 +245,6 @@ export const createPaymentIntent = async (req: AuthRequest, res: Response) => {
 
     res.json({ clientSecret: paymentIntent.client_secret });
   } catch (error: any) {
-    if (error instanceof OrderError) return res.status(error.status).json({ message: error.message });
     console.error("Stripe payment intent error:", error);
     res.status(500).json({ message: error.message || "Failed to create payment intent" });
   }
@@ -57,9 +252,7 @@ export const createPaymentIntent = async (req: AuthRequest, res: Response) => {
 
 export const createOrder = async (req: AuthRequest, res: Response) => {
   try {
-    const { items, paymentIntentId } = req.body;
-    let couponCode = req.body.couponCode || null;
-    const shippingDetails = cleanShipping(req.body.shippingDetails);
+    const { items, shippingDetails, paymentIntentId, couponCode } = req.body;
     let userId = req.user?.id;
 
     if (!items || items.length === 0) {
@@ -67,18 +260,7 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
     }
 
     // Recompute order totals server-side
-    const serverCalc = await priceOrder(items, couponCode, shippingDetails.governorate);
-
-    // Never charge more than the total the customer saw. The cart takes the new prices and they confirm again.
-    const shownTotal = Number(req.body.totalAmount);
-    if (Number.isFinite(shownTotal) && serverCalc.finalTotal - shownTotal > 1) {
-      throw new OrderError("الأسعار اتغيرت من ساعة ما ضفت المنتجات. راجع الإجمالي الجديد وأكد الطلب تاني.", 409, {
-        code: "PRICE_CHANGED",
-        prices: serverCalc.prices,
-        couponApplied: serverCalc.couponApplied,
-      });
-    }
-    if (!serverCalc.couponApplied) couponCode = null;
+    const serverCalc = await calculateServerTotal(items, couponCode || null, shippingDetails);
 
     // Verify payment intent with Stripe ONLY if paymentIntentId is provided
     if (paymentIntentId) {
@@ -99,7 +281,8 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
     // Use a transaction for order creation and inventory update
     const transaction = await db.transaction("write");
     try {
-      const calcInTx = serverCalc;
+      // Re-run within transaction to ensure DB consistency
+      const calcInTx = await calculateServerTotal(items, couponCode || null, shippingDetails, transaction);
 
       // Verify or resolve user to strictly prevent FOREIGN KEY constraint violations
       let resolvedUserId = userId;
@@ -228,14 +411,23 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
           productData = prodCheck.rows[0];
         } catch (e) {}
 
-        // Only bundles, custom sheets and the gift poster get here: priceOrder already refused unknown products.
-        // They need a row for the foreign key, hidden so it never shows up in the store.
         if (!productData) {
-          await transaction.execute({
-            sql: `INSERT OR IGNORE INTO products (id, title, description, price, image_main, is_hidden) VALUES (?, ?, ?, ?, '', 1)`,
-            args: [prodId, item.title, "عنصر داخلي للطلبات", itemPrice],
-          });
-          productData = { id: prodId, title: item.title, image_main: "" };
+          try {
+            await transaction.execute({
+              sql: `INSERT OR IGNORE INTO products (id, title, description, price, image_main)
+                    VALUES (?, ?, ?, ?, ?)`,
+              args: [
+                prodId,
+                item.title || "منتج",
+                itemCustomText || "طلب منتج",
+                itemPrice,
+                typeof item.image === "string" ? item.image : (item.image?.main || "")
+              ]
+            });
+          } catch (prodInsErr) {
+            console.warn("Product insert fallback in order_items:", prodInsErr);
+          }
+          productData = { id: prodId, title: item.title || "منتج", image_main: item.image || "" };
         }
 
         try {
@@ -407,22 +599,13 @@ ${itemsList}
         }
       })();
 
-      res.status(201).json({
-        message: "Order confirmed.",
-        orderId,
-        barcodeUrl,
-        totalAmount: calcInTx.finalTotal,
-        discountAmount: calcInTx.discountAmount,
-      });
+      res.status(201).json({ message: "Order confirmed.", orderId, barcodeUrl });
     } catch (err: any) {
       await transaction.rollback();
       console.error("Order transaction error:", err);
       return res.status(400).json({ message: err.message || "Failed to process order." });
     }
   } catch (error) {
-    if (error instanceof OrderError) {
-      return res.status(error.status).json({ message: error.message, ...error.extra });
-    }
     console.error("Order creation error:", error);
     res.status(500).json({ message: "Failed to process order." });
   }
@@ -442,7 +625,7 @@ export const getMyOrders = async (req: AuthRequest, res: Response) => {
         sql: `
           SELECT oi.*, p.title as product_title, p.image_main as product_image
           FROM order_items oi
-          LEFT JOIN products p ON oi.product_id = p.id
+          JOIN products p ON oi.product_id = p.id
           WHERE oi.order_id = ?
         `,
         args: [order.id],
@@ -484,12 +667,12 @@ export const cancelOrder = async (req: AuthRequest, res: Response) => {
     }
 
     const order = orderResult.rows[0];
-    if (statusOf(String(order.status)) !== STATUSES[0]) {
-      return res.status(400).json({ message: "الأوردر دخل التحضير. كلمنا على واتساب ونشوف الحل" });
+    if (order.status !== "Processing") {
+      return res.status(400).json({ message: "Only processing orders can be cancelled." });
     }
 
     await db.execute({
-      sql: "UPDATE orders SET status = 'ملغي', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+      sql: "UPDATE orders SET status = 'Cancelled', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
       args: [orderId],
     });
 
@@ -498,14 +681,6 @@ export const cancelOrder = async (req: AuthRequest, res: Response) => {
     console.error("Cancel order error:", error);
     res.status(500).json({ message: "Failed to cancel order." });
   }
-};
-
-// Order data comes from the public, so nothing from it goes into the page unescaped.
-const num = (value: any, fallback = 0) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
-const safeUrl = (value: string) => {
-  if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
-  if (!/^(https?:\/\/|\/)/i.test(value)) return "";
-  return value.replace(/[^\w\-.~:/?#@!$&*+,;=%]/g, (c) => c.charCodeAt(0) < 128 ? "%" + c.charCodeAt(0).toString(16).padStart(2, "0") : encodeURIComponent(c));
 };
 
 export const previewSheet = async (req: AuthRequest, res: Response) => {
@@ -526,8 +701,7 @@ export const previewSheet = async (req: AuthRequest, res: Response) => {
     }
 
     const sheetData = JSON.parse(item.custom_text);
-    const area = sheetData.safeArea || {};
-    const safeArea = { x: num(area.x, 10), y: num(area.y, 10), width: num(area.width, 128), height: num(area.height, 190) };
+    const safeArea = sheetData.safeArea || { x: 10, y: 10, width: 128, height: 190 };
     
     // Parse size from item.size (e.g. "210x297mm") or default to A5
     const sizeMatch = item.size ? item.size.match(/(\d+)x(\d+)mm/i) : null;
@@ -539,22 +713,22 @@ export const previewSheet = async (req: AuthRequest, res: Response) => {
     const safeAreaWidthPct = (safeArea.width / sheetWidthMm) * 100;
     const safeAreaHeightPct = (safeArea.height / sheetHeightMm) * 100;
 
-    const bgImg = safeUrl(getImageUrl(String(sheetData.templateImageUrl || "")));
+    const bgImg = getImageUrl(sheetData.templateImageUrl || "");
 
     let stickersHtml = "";
     if (sheetData.placements) {
       sheetData.placements.forEach((p: any) => {
-        const stickerLeftMm = safeArea.x + num(p.xMm);
-        const stickerTopMm = safeArea.y + num(p.yMm);
+        const stickerLeftMm = safeArea.x + p.xMm;
+        const stickerTopMm = safeArea.y + p.yMm;
         
         const leftPct = (stickerLeftMm / sheetWidthMm) * 100;
         const topPct = (stickerTopMm / sheetHeightMm) * 100;
-        const widthPct = (num(p.widthMm) / sheetWidthMm) * 100;
-        const heightPct = (num(p.heightMm) / sheetHeightMm) * 100;
+        const widthPct = (p.widthMm / sheetWidthMm) * 100;
+        const heightPct = (p.heightMm / sheetHeightMm) * 100;
 
         stickersHtml += `
           <div style="position: absolute; left: ${leftPct}%; top: ${topPct}%; width: ${widthPct}%; height: ${heightPct}%; z-index: 10;">
-            <img src="${safeUrl(getImageUrl(String(p.imageUrl || "")))}" alt="sticker" style="width: 100%; height: 100%; object-fit: fill;" />
+            <img src="${getImageUrl(p.imageUrl)}" alt="sticker" style="width: 100%; height: 100%; object-fit: fill;" />
           </div>
         `;
       });
@@ -591,7 +765,6 @@ export const previewSheet = async (req: AuthRequest, res: Response) => {
     `;
 
     res.setHeader('Content-Type', 'text/html');
-    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src * data:; style-src 'unsafe-inline'");
     res.send(html);
   } catch (error) {
     console.error("Preview sheet error:", error);

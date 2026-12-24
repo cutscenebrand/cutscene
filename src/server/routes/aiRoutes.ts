@@ -2,7 +2,6 @@ import { Router } from "express";
 import { 
   vibeSearch, 
   generateDescription, 
-  suggestName,
   chat,
   getSocialPosts,
   createSocialPost,
@@ -26,8 +25,6 @@ router.post("/chat", chat);
 
 // Protected route for generating descriptions (Admin only)
 router.post("/generate-description", verifyTicket, isAdmin, generateDescription);
-
-router.post("/suggest-name", verifyTicket, isAdmin, suggestName);
 
 // Social Media & Digital Marketing AI endpoints (Admin only)
 router.get("/social-posts", verifyTicket, isAdmin, getSocialPosts);

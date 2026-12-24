@@ -1,7 +1,5 @@
-import firebaseConfig from "../../firebase-applet-config.json";
-
-/** Firebase is large, so it is downloaded only once it has a real key. */
-const firebase = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("remixed-api-key") ? Promise.all([import("./firebase"), import("firebase/analytics")]).catch(() => null) : null;
+import { analytics } from "./firebase";
+import { logEvent } from "firebase/analytics";
 
 export interface AnalyticsItem {
   id: string;
@@ -119,9 +117,7 @@ export const trackEvent = async (
     }
 
     // 2. Send to Firebase Analytics (if initialized)
-    const loaded = await firebase, analytics = loaded?.[0].analytics;
-    if (loaded && analytics) {
-      const { logEvent } = loaded[1];
+    if (analytics) {
       let firebaseItems: any[] = [];
       if (extraData?.items && Array.isArray(extraData.items)) {
         firebaseItems = extraData.items.map(item => ({

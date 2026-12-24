@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { Page, Tabs } from "./ui";
 import { useAuth } from "../../context/AuthContext";
 import { 
   Megaphone, 
@@ -83,8 +82,8 @@ export function DigitalMarketing() {
     {
       id: "msg-welcome",
       role: "assistant",
-      content: "أهلًا. اختار منتج أو أكتر من عندك، واطلب إعلان، فكرة عرض، أو سكريبت ريلز.",
-      timestamp: new Date().toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })
+      content: "أهلاً بك يا مدير التسويق! 🚀 أنا مستشارك الذكي للتسويق الرقمي بمتجر **Cutscene**. يمكنني مساعدتك في صياغة إعلانات جذابة، خطط حملات تسويقية، سيناريوهات ريلز، واختيار المنتجات المناسبة للترويج. اختر منتجات من القائمة أو اسألني مباشرة!",
+      timestamp: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
     }
   ]);
   const [inputMessage, setInputMessage] = useState("");
@@ -93,7 +92,7 @@ export function DigitalMarketing() {
   const [isProductPickerOpen, setIsProductPickerOpen] = useState(false);
 
   // --- TAB 2: Carousel Sequence Builder State ---
-  const [campaignTheme, setCampaignTheme] = useState("إطلاق تشكيلة الهوديز والبوسترات السينمائية الأكثر طلباً");
+  const [campaignTheme, setCampaignTheme] = useState("إطلاق تشكيلة الهوديز والبوسترات السينمائية الأكثر طلباً 🎬💥");
   const [targetPlatform, setTargetPlatform] = useState("Instagram Carousel");
   const [slideCount, setSlideCount] = useState(5);
   const [selectedCarouselProducts, setSelectedCarouselProducts] = useState<Product[]>([]);
@@ -200,7 +199,7 @@ export function DigitalMarketing() {
       }
     });
     setSlideStyles(updated);
-    toast.success("الشكل اتطبق على كل البوستات");
+    toast.success("تم تطبيق السمة الموحدة المتناسقة على كافة الشرائح! 🎨");
   }
 
   // Load products on mount
@@ -232,7 +231,7 @@ export function DigitalMarketing() {
       id: `user-${Date.now()}`,
       role: "user",
       content: textToSend,
-      timestamp: new Date().toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" }),
+      timestamp: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
       attachedProducts: [...selectedChatProducts]
     };
 
@@ -256,7 +255,7 @@ export function DigitalMarketing() {
         id: `ai-${Date.now()}`,
         role: "assistant",
         content: response.reply || "تم تحليل طلبك بنجاح.",
-        timestamp: new Date().toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })
+        timestamp: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
       };
 
       setChatMessages((prev) => [...prev, aiReply]);
@@ -302,7 +301,7 @@ export function DigitalMarketing() {
 
       setGeneratedCarousel(data);
       setActiveSlideIndex(0);
-      toast.success("السلسلة جاهزة");
+      toast.success("تم إنشاء السلسلة التسويقية والمتناسقة ببراعة! 🎉");
     } catch (err: any) {
       toast.error(err.message || "حدث خطأ أثناء توليد السلسلة");
     } finally {
@@ -344,12 +343,12 @@ export function DigitalMarketing() {
         }));
 
         if (res.isFallback) {
-          toast("تم تنشيط خلفية سينمائية ذكية ومميزة لضمان استمرارية التصميم وتجاوز حدود الحصة المجانية المؤقتة لـ Gemini!", {
-            
+          toast("تم تنشيط خلفية سينمائية ذكية ومميزة لضمان استمرارية التصميم وتجاوز حدود الحصة المجانية المؤقتة لـ Gemini! 🎬✨", {
+            icon: "💡",
             duration: 6000
           });
         } else {
-          toast.success("الصورة جاهزة");
+          toast.success("تم توليد صورة السلايد بنجاح! 🖼️✨");
         }
       }
     } catch (err: any) {
@@ -380,7 +379,7 @@ export function DigitalMarketing() {
         body: JSON.stringify(postData)
       });
 
-      toast.success("الحملة اتحفظت");
+      toast.success("تم حفظ الحملة التسويقية بنجاح إلى أرشيف الحملات! 📁");
       setSavedCampaigns((prev) => [postData, ...prev]);
     } catch (err: any) {
       toast.error("تعذر حفظ الحملة");
@@ -388,8 +387,51 @@ export function DigitalMarketing() {
   }
 
   return (
-    <Page title="مساعد التسويق" note="اسأله عن أي منتج، أو خليه يعمل سلسلة بوستات من صور منتجاتك">
-      <Tabs<typeof activeTab> at={activeTab} set={setActiveTab} tabs={[{ id: "chat", label: "اسأل المساعد" }, { id: "carousel", label: "سلسلة بوستات" }]} />
+    <div className="space-y-8 font-sans dir-rtl text-right" dir="rtl">
+      {/* Header Banner */}
+      <div className="bg-gradient-to-r from-brand-dark via-gray-900 to-brand-dark rounded-3xl p-8 text-white shadow-xl relative overflow-hidden border border-gray-800">
+        <div className="absolute -left-10 -bottom-10 w-64 h-64 bg-brand-primary/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-primary/20 border border-brand-primary/30 text-brand-primary text-xs font-bold uppercase tracking-widest">
+              <Sparkles className="w-4 h-4 text-brand-primary" />
+              <span>مركز الذكاء الاصطناعي والتسويق الرقمي</span>
+            </div>
+            <h1 className="text-3xl font-black tracking-tight text-white font-brand italic">
+              التسويق الرقمي & صانع المحتوى البصري
+            </h1>
+            <p className="text-gray-300 text-sm max-w-2xl leading-relaxed">
+              تحدث مباشرة مع مساعد التسويق الذكي، واستخدم صور منتجات المتجر لخلق سلاسل بوستات وكاروسيل مترابطة ومتناسقة بصرية وروائية لزيادة المبيعات والانتشار.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/10">
+            <button
+              onClick={() => setActiveTab("chat")}
+              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs uppercase transition-all ${
+                activeTab === "chat"
+                  ? "bg-brand-primary text-white shadow-lg shadow-brand-primary/30"
+                  : "text-gray-300 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Bot className="w-4 h-4" />
+              <span>مساعد التسويق</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("carousel")}
+              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs uppercase transition-all ${
+                activeTab === "carousel"
+                  ? "bg-brand-primary text-white shadow-lg shadow-brand-primary/30"
+                  : "text-gray-300 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Layers className="w-4 h-4" />
+              <span>صانع السلاسل والمتناسقات</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Main Tab Content */}
       <AnimatePresence mode="wait">
@@ -402,21 +444,21 @@ export function DigitalMarketing() {
             className="grid grid-cols-1 lg:grid-cols-4 gap-8"
           >
             {/* Products Selector Sidebar */}
-            <div className="lg:col-span-1 bg-brand-card border border-brand-card rounded-3xl p-5 space-y-4 flex flex-col h-[26rem] lg:h-[650px]">
-              <div className="flex items-center justify-between pb-3 border-b border-brand-card">
+            <div className="lg:col-span-1 bg-gray-50 border border-gray-200 rounded-3xl p-5 space-y-4 shadow-sm flex flex-col h-[650px]">
+              <div className="flex items-center justify-between pb-3 border-b border-gray-200">
                 <h3 className="font-bold text-brand-dark text-sm flex items-center gap-2">
                   <ShoppingBag className="w-4 h-4 text-brand-primary" />
                   <span>منتجات متوفرة للاستشارة ({products.length})</span>
                 </h3>
               </div>
 
-              <p className="text-sm text-brand-dark/75 leading-relaxed">
+              <p className="text-xs text-gray-500 leading-relaxed">
                 حدد منتجات من المتجر لإرفاقها في المحادثة حتى يحللها الذكاء الاصطناعي ويكتب إعلانات مخصصة لها.
               </p>
 
               <div className="flex-1 overflow-y-auto space-y-2 custom-scrollbar pr-1">
                 {isLoadingProducts ? (
-                  <div className="flex items-center justify-center py-12 text-brand-dark/75">
+                  <div className="flex items-center justify-center py-12 text-gray-400">
                     <Loader2 className="w-6 h-6 animate-spin" />
                   </div>
                 ) : (
@@ -432,24 +474,24 @@ export function DigitalMarketing() {
                             setSelectedChatProducts((prev) => [...prev, p]);
                           }
                         }}
-                        className={`p-2.5 rounded-2xl border transition-colors cursor-pointer flex items-center gap-3 ${
+                        className={`p-2.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${
                           isSelected
-                            ? "bg-brand-primary/10 border-brand-primary text-brand-dark font-bold"
-                            : "bg-white border-brand-card hover:border-brand-card text-brand-dark"
+                            ? "bg-brand-primary/10 border-brand-primary text-brand-dark font-bold shadow-sm"
+                            : "bg-white border-gray-200 hover:border-gray-300 text-gray-700"
                         }`}
                       >
-                        <img referrerPolicy="no-referrer"
+                        <img
                           src={p.image_main || "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=100&q=80"}
                           alt={p.title}
-                          className="w-12 h-12 rounded-xl object-cover bg-brand-card flex-shrink-0"
+                          className="w-12 h-12 rounded-xl object-cover bg-gray-100 flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold truncate">{p.title}</p>
-                          <p className="text-sm text-brand-dark/75">{p.price} ج.م</p>
+                          <p className="text-xs font-bold truncate">{p.title}</p>
+                          <p className="text-[11px] text-gray-500">{p.price} ج.م</p>
                         </div>
                         <div
                           className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                            isSelected ? "bg-brand-primary border-brand-primary text-white" : "border-brand-dark/40"
+                            isSelected ? "bg-brand-primary border-brand-primary text-white" : "border-gray-300"
                           }`}
                         >
                           {isSelected && <Check className="w-3 h-3" />}
@@ -461,11 +503,11 @@ export function DigitalMarketing() {
               </div>
 
               {selectedChatProducts.length > 0 && (
-                <div className="pt-3 border-t border-brand-card flex items-center justify-between text-sm text-brand-primary font-bold">
+                <div className="pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-brand-primary font-bold">
                   <span>تم تحديد {selectedChatProducts.length} منتجات</span>
                   <button
                     onClick={() => setSelectedChatProducts([])}
-                    className="text-red-500 hover:underline text-sm"
+                    className="text-red-500 hover:underline text-[11px]"
                   >
                     إلغاء التحديد
                   </button>
@@ -474,27 +516,27 @@ export function DigitalMarketing() {
             </div>
 
             {/* Chat Messages & Input Area */}
-            <div className="lg:col-span-3 bg-white border border-brand-card rounded-3xl p-6 flex flex-col h-[26rem] lg:h-[650px]">
+            <div className="lg:col-span-3 bg-white border border-gray-200 rounded-3xl p-6 shadow-sm flex flex-col h-[650px]">
               {/* Quick Action Chips */}
-              <div className="flex items-center gap-2 overflow-x-auto pb-4 border-b border-brand-card custom-scrollbar text-sm">
-                <span className="text-brand-dark/75 font-bold whitespace-nowrap">مقترحات سريعة:</span>
+              <div className="flex items-center gap-2 overflow-x-auto pb-4 border-b border-gray-100 custom-scrollbar text-xs">
+                <span className="text-gray-400 font-bold whitespace-nowrap">مقترحات سريعة:</span>
                 <button
                   onClick={() => handleSendChatMessage("اكتب لي إعلان فيسبوك وانستجرام جذاب جداً ومحفز للشراء للمنتجات المختارة مع Hook قوي وهاشتاجات.")}
-                  className="px-3 py-1.5 rounded-full bg-brand-card hover:bg-brand-primary hover:text-white transition-colors text-brand-dark whitespace-nowrap font-medium"
+                  className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-brand-primary hover:text-white transition-all text-gray-700 whitespace-nowrap font-medium"
                 >
-                  صياغة إعلان متكامل
+                  🚀 صياغة إعلان متكامل
                 </button>
                 <button
                   onClick={() => handleSendChatMessage("اقترح علي استراتيجية حملة تخفيضات سينمائية لفترة محدودة وزيادة قيمة السلة AOV.")}
-                  className="px-3 py-1.5 rounded-full bg-brand-card hover:bg-brand-primary hover:text-white transition-colors text-brand-dark whitespace-nowrap font-medium"
+                  className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-brand-primary hover:text-white transition-all text-gray-700 whitespace-nowrap font-medium"
                 >
-                  خطة عرض لفترة محدودة
+                  🏷️ خطة عرض لفترة محدودة
                 </button>
                 <button
                   onClick={() => handleSendChatMessage("اعطني سيناريو فيديو ريلز / تيك توك مدته 15 ثانية يعرض جودة المنتج والطابع السينمائي بشكل تشويقي.")}
-                  className="px-3 py-1.5 rounded-full bg-brand-card hover:bg-brand-primary hover:text-white transition-colors text-brand-dark whitespace-nowrap font-medium"
+                  className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-brand-primary hover:text-white transition-all text-gray-700 whitespace-nowrap font-medium"
                 >
-                  سيناريو فيديو تيك توك / ريلز
+                  🎥 سيناريو فيديو تيك توك / ريلز
                 </button>
               </div>
 
@@ -508,10 +550,10 @@ export function DigitalMarketing() {
                     }`}
                   >
                     <div
-                      className={`w-9 h-9 rounded-2xl flex items-center justify-center font-bold text-sm flex-shrink-0 ${
+                      className={`w-9 h-9 rounded-2xl flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-sm ${
                         msg.role === "user"
                           ? "bg-brand-primary text-white"
-                          : "bg-brand-dark text-brand-primary border border-gray-800"
+                          : "bg-gray-900 text-brand-primary border border-gray-800"
                       }`}
                     >
                       {msg.role === "user" ? user?.name?.[0] || "U" : <Bot className="w-5 h-5" />}
@@ -519,10 +561,10 @@ export function DigitalMarketing() {
 
                     <div className="space-y-2">
                       <div
-                        className={`p-4 rounded-3xl text-sm leading-relaxed whitespace-pre-wrap ${
+                        className={`p-4 rounded-3xl text-xs leading-relaxed whitespace-pre-wrap ${
                           msg.role === "user"
-                            ? "bg-brand-primary text-white rounded-tl-none"
-                            : "bg-brand-card border border-brand-card text-brand-dark rounded-tr-none"
+                            ? "bg-brand-primary text-white rounded-tl-none shadow-md"
+                            : "bg-gray-50 border border-gray-200 text-gray-800 rounded-tr-none shadow-sm"
                         }`}
                       >
                         {msg.content}
@@ -532,15 +574,15 @@ export function DigitalMarketing() {
                       {msg.attachedProducts && msg.attachedProducts.length > 0 && (
                         <div className="flex flex-wrap gap-2 pt-1">
                           {msg.attachedProducts.map((p) => (
-                            <div key={p.id} className="flex items-center gap-1.5 bg-brand-card border border-brand-card px-2.5 py-1 rounded-xl text-sm text-brand-dark">
-                              <img referrerPolicy="no-referrer" src={p.image_main || ''} className="w-4 h-4 rounded object-cover" />
+                            <div key={p.id} className="flex items-center gap-1.5 bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-xl text-[11px] text-gray-700">
+                              <img src={p.image_main || ''} className="w-4 h-4 rounded object-cover" />
                               <span>{p.title}</span>
                             </div>
                           ))}
                         </div>
                       )}
 
-                      <span className="text-sm text-brand-dark/75 block text-left px-1">
+                      <span className="text-[10px] text-gray-400 block text-left px-1">
                         {msg.timestamp}
                       </span>
                     </div>
@@ -548,7 +590,7 @@ export function DigitalMarketing() {
                 ))}
 
                 {isSendingChat && (
-                  <div className="flex items-center gap-3 text-sm text-brand-dark/75 bg-brand-card p-4 rounded-2xl border border-brand-card w-fit">
+                  <div className="flex items-center gap-3 text-xs text-gray-500 bg-gray-50 p-4 rounded-2xl border border-gray-200 w-fit">
                     <Loader2 className="w-4 h-4 animate-spin text-brand-primary" />
                     <span>يقوم مساعد التسويق بتحليل الطلب وصياغة الاستراتيجية...</span>
                   </div>
@@ -556,10 +598,10 @@ export function DigitalMarketing() {
               </div>
 
               {/* Chat Input Bar */}
-              <div className="pt-4 border-t border-brand-card space-y-2">
+              <div className="pt-4 border-t border-gray-200 space-y-2">
                 {selectedChatProducts.length > 0 && (
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 text-sm">
-                    <span className="text-brand-dark/75 font-bold">مرفق بالاستشارة:</span>
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+                    <span className="text-gray-500 font-bold">مرفق بالاستشارة:</span>
                     {selectedChatProducts.map((p) => (
                       <span key={p.id} className="bg-brand-primary/10 text-brand-primary px-2.5 py-1 rounded-xl font-bold flex items-center gap-1">
                         {p.title}
@@ -576,12 +618,12 @@ export function DigitalMarketing() {
                     onChange={(e) => setInputMessage(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSendChatMessage()}
                     placeholder="اسأل الذكاء الاصطناعي عن خطة تسويق، أو كتابة إعلان لمحتوى المتجر..."
-                    className="flex-1 bg-brand-card border border-brand-card rounded-2xl px-5 py-3.5 text-sm text-brand-dark focus:outline-none focus:border-brand-primary transition-colors"
+                    className="flex-1 bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3.5 text-xs text-brand-dark focus:outline-none focus:border-brand-primary transition-all"
                   />
                   <button
                     onClick={() => handleSendChatMessage()}
                     disabled={isSendingChat}
-                    className="bg-brand-primary text-white hover:bg-brand-primary/90 px-6 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 transition-colors disabled:opacity-50"
+                    className="bg-brand-primary text-white hover:bg-brand-primary/90 px-6 py-3.5 rounded-2xl font-bold text-xs flex items-center gap-2 transition-all shadow-md shadow-brand-primary/30 disabled:opacity-50"
                   >
                     <span>إرسال</span>
                     <Send className="w-4 h-4 rotate-180" />
@@ -601,13 +643,13 @@ export function DigitalMarketing() {
             className="grid grid-cols-1 lg:grid-cols-12 gap-8"
           >
             {/* Carousel Controls & Product Picker Sidebar */}
-            <div className="lg:col-span-5 bg-white border border-brand-card rounded-3xl p-6 space-y-6">
-              <div className="space-y-2 pb-4 border-b border-brand-card">
+            <div className="lg:col-span-5 bg-white border border-gray-200 rounded-3xl p-6 space-y-6 shadow-sm">
+              <div className="space-y-2 pb-4 border-b border-gray-100">
                 <h2 className="text-lg font-black text-brand-dark flex items-center gap-2">
                   <Layers className="w-5 h-5 text-brand-primary" />
                   <span>إعداد السلسلة البصرية المترابطة</span>
                 </h2>
-                <p className="text-sm text-brand-dark/75 leading-relaxed">
+                <p className="text-xs text-gray-500 leading-relaxed">
                   اختر صور المنتجات من المتجر وسيقوم الذكاء الاصطناعي بربطها في ترتيب تسلسلي متناسق بصرياً مع صياغة عناوين وتكست لكل سلايد.
                 </p>
               </div>
@@ -615,27 +657,27 @@ export function DigitalMarketing() {
               {/* Form Inputs */}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-bold text-brand-dark mb-1.5">
+                  <label className="block text-xs font-bold text-gray-700 mb-1.5">
                     موضوع الحملة / العنوان العام
                   </label>
                   <input
                     type="text"
                     value={campaignTheme}
                     onChange={(e) => setCampaignTheme(e.target.value)}
-                    className="w-full bg-brand-card border border-brand-card rounded-2xl px-4 py-3 text-sm text-brand-dark focus:outline-none focus:border-brand-primary transition-colors"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs text-brand-dark focus:outline-none focus:border-brand-primary transition-all"
                     placeholder="مثال: خصومات عيد الفطر على تشكيلة الهوديز"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-bold text-brand-dark mb-1.5">
+                    <label className="block text-xs font-bold text-gray-700 mb-1.5">
                       المنصة المستهدفة
                     </label>
                     <select
                       value={targetPlatform}
                       onChange={(e) => setTargetPlatform(e.target.value)}
-                      className="w-full bg-brand-card border border-brand-card rounded-2xl px-4 py-3 text-sm text-brand-dark focus:outline-none focus:border-brand-primary transition-colors"
+                      className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs text-brand-dark focus:outline-none focus:border-brand-primary transition-all"
                     >
                       <option value="Instagram Carousel">Instagram Carousel</option>
                       <option value="Facebook Multi-Photo">Facebook Multi-Photo</option>
@@ -645,13 +687,13 @@ export function DigitalMarketing() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-brand-dark mb-1.5">
+                    <label className="block text-xs font-bold text-gray-700 mb-1.5">
                       عدد السلايدز المترابطة
                     </label>
                     <select
                       value={slideCount}
                       onChange={(e) => setSlideCount(Number(e.target.value))}
-                      className="w-full bg-brand-card border border-brand-card rounded-2xl px-4 py-3 text-sm text-brand-dark focus:outline-none focus:border-brand-primary transition-colors"
+                      className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs text-brand-dark focus:outline-none focus:border-brand-primary transition-all"
                     >
                       <option value={3}>3 سلايدز</option>
                       <option value={5}>5 سلايدز</option>
@@ -662,9 +704,9 @@ export function DigitalMarketing() {
 
                 {/* Product Catalog Picker Grid */}
                 <div className="space-y-2 pt-2">
-                  <div className="flex items-center justify-between text-sm font-bold text-brand-dark">
+                  <div className="flex items-center justify-between text-xs font-bold text-brand-dark">
                     <span>اختر صور المنتجات المطلوبة بالسلسلة ({selectedCarouselProducts.length})</span>
-                    <span className="text-brand-dark/75 font-normal">انقر لتحديد المنتج</span>
+                    <span className="text-gray-400 font-normal">انقر لتحديد المنتج</span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2.5 max-h-56 overflow-y-auto p-1 custom-scrollbar">
@@ -680,17 +722,17 @@ export function DigitalMarketing() {
                               setSelectedCarouselProducts((prev) => [...prev, p]);
                             }
                           }}
-                          className={`relative rounded-2xl overflow-hidden border-2 transition-colors cursor-pointer aspect-square bg-brand-card group ${
-                            isSelected ? "border-brand-primary ring-2 ring-brand-primary/20" : "border-brand-card hover:border-brand-card"
+                          className={`relative rounded-2xl overflow-hidden border-2 transition-all cursor-pointer aspect-square bg-gray-100 group ${
+                            isSelected ? "border-brand-primary shadow-md ring-2 ring-brand-primary/20" : "border-gray-200 hover:border-gray-300"
                           }`}
                         >
-                          <img referrerPolicy="no-referrer"
+                          <img
                             src={p.image_main || "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=200&q=80"}
                             alt={p.title}
-                            className="w-full h-full object-cover transition-transform duration-300"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2 flex flex-col justify-end">
-                            <p className="text-sm text-white font-bold truncate">{p.title}</p>
+                            <p className="text-[10px] text-white font-bold truncate">{p.title}</p>
                           </div>
                           {isSelected && (
                             <div className="absolute top-2 left-2 bg-brand-primary text-white w-5 h-5 rounded-full flex items-center justify-center shadow">
@@ -707,7 +749,7 @@ export function DigitalMarketing() {
                 <button
                   onClick={handleGenerateCarousel}
                   disabled={isGeneratingCarousel}
-                  className="w-full bg-brand-primary text-white hover:bg-brand-primary/90 py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  className="w-full bg-brand-primary text-white hover:bg-brand-primary/90 py-4 rounded-2xl font-bold text-xs uppercase flex items-center justify-center gap-2 transition-all shadow-lg shadow-brand-primary/30 disabled:opacity-50"
                 >
                   {isGeneratingCarousel ? (
                     <>
@@ -725,13 +767,13 @@ export function DigitalMarketing() {
             </div>
 
             {/* Interactive Preview Studio (Carousel View) */}
-            <div className="lg:col-span-7 bg-brand-dark border border-white/15 rounded-3xl p-6 text-white space-y-6 flex flex-col justify-between min-h-[600px]">
+            <div className="lg:col-span-7 bg-gray-900 border border-gray-800 rounded-3xl p-6 text-white space-y-6 shadow-xl flex flex-col justify-between min-h-[600px]">
               {generatedCarousel ? (
                 <>
                   {/* Top Bar info */}
-                  <div className="flex items-center justify-between border-b border-white/15 pb-4">
+                  <div className="flex items-center justify-between border-b border-gray-800 pb-4">
                     <div>
-                      <span className="text-sm font-bold text-brand-primary block">
+                      <span className="text-[10px] font-bold text-brand-primary uppercase tracking-widest block">
                         معاينة السلسلة التفاعلية • {targetPlatform}
                       </span>
                       <h3 className="text-lg font-black text-white">{generatedCarousel.title}</h3>
@@ -740,7 +782,7 @@ export function DigitalMarketing() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={handleSaveCampaign}
-                        className="bg-brand-primary/20 hover:bg-brand-primary text-brand-primary hover:text-white px-4 py-2 rounded-xl text-sm font-bold transition-colors border border-brand-primary/30 flex items-center gap-1.5"
+                        className="bg-brand-primary/20 hover:bg-brand-primary text-brand-primary hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all border border-brand-primary/30 flex items-center gap-1.5"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>حفظ للحملات</span>
@@ -790,11 +832,11 @@ export function DigitalMarketing() {
                       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start flex-1 py-4">
                         {/* Column 1: Image Studio & Mockup (Col span 6) */}
                         <div className="xl:col-span-6 space-y-4">
-                          <span className="text-sm font-bold text-white/80 block">
-                            استوديو التصميم البصري للمنتجات
+                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                            🎨 استوديو التصميم البصري للمنتجات
                           </span>
 
-                          <div className={`relative rounded-3xl overflow-hidden ${currentStyle.background} border border-white/15 aspect-square group flex flex-col justify-between transition-colors duration-300`}>
+                          <div className={`relative rounded-3xl overflow-hidden ${currentStyle.background} border border-gray-800 aspect-square shadow-2xl group flex flex-col justify-between transition-all duration-300`}>
                             {currentStyle.layout === "overlay" && (
                               <>
                                 {currentStyle.showProduct && (
@@ -808,19 +850,19 @@ export function DigitalMarketing() {
                                 )}
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-6 flex flex-col justify-between pointer-events-none">
                                   <div className="flex items-center justify-between">
-                                    <span className="bg-brand-primary/90 text-white text-sm font-black px-3 py-1 rounded-full">
+                                    <span className="bg-brand-primary/90 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
                                       الشريحة {activeSlideIndex + 1} من {generatedCarousel.slides.length}
                                     </span>
-                                    <span className="text-sm font-black text-white/80">
+                                    <span className="text-[11px] font-black text-white/80 uppercase tracking-widest">
                                       CUTSCENE
                                     </span>
                                   </div>
 
                                   <div className={`space-y-1.5 text-${currentStyle.textAlignment === 'center' ? 'center' : currentStyle.textAlignment === 'left' ? 'left' : 'right'}`}>
-                                    <h4 className="text-xl font-black text-white drop- leading-tight">
+                                    <h4 className="text-xl font-black text-white drop-shadow-md leading-tight">
                                       {currentSlide.headline}
                                     </h4>
-                                    <p className="text-sm text-white/80 drop-shadow">
+                                    <p className="text-xs text-gray-300 drop-shadow">
                                       {currentSlide.subhead}
                                     </p>
                                   </div>
@@ -841,19 +883,19 @@ export function DigitalMarketing() {
                                 )}
                                 <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-black/45 to-transparent p-6 flex flex-col justify-between pointer-events-none">
                                   <div className="flex items-center justify-between mb-2">
-                                    <span className="bg-brand-primary/90 text-white text-sm font-black px-3 py-1 rounded-full">
+                                    <span className="bg-brand-primary/90 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
                                       الشريحة {activeSlideIndex + 1} من {generatedCarousel.slides.length}
                                     </span>
-                                    <span className="text-sm font-black text-white/80">
+                                    <span className="text-[11px] font-black text-white/80 uppercase tracking-widest">
                                       CUTSCENE
                                     </span>
                                   </div>
 
                                   <div className={`space-y-1.5 text-${currentStyle.textAlignment === 'center' ? 'center' : currentStyle.textAlignment === 'left' ? 'left' : 'right'}`}>
-                                    <h4 className="text-xl font-black text-white drop- leading-tight">
+                                    <h4 className="text-xl font-black text-white drop-shadow-md leading-tight">
                                       {currentSlide.headline}
                                     </h4>
-                                    <p className="text-sm text-white/80 drop-shadow">
+                                    <p className="text-xs text-gray-300 drop-shadow">
                                       {currentSlide.subhead}
                                     </p>
                                   </div>
@@ -866,10 +908,10 @@ export function DigitalMarketing() {
                                 {/* Text Half */}
                                 <div className="w-1/2 p-5 flex flex-col justify-between z-10 bg-black/30 backdrop-blur-sm">
                                   <div className="flex items-center justify-between">
-                                    <span className="bg-brand-primary/90 text-white text-sm font-black px-2 py-0.5 rounded-full">
+                                    <span className="bg-brand-primary/90 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
                                       {activeSlideIndex + 1} / {generatedCarousel.slides.length}
                                     </span>
-                                    <span className="text-sm font-black text-white/60">
+                                    <span className="text-[10px] font-black text-white/60">
                                       CUTSCENE
                                     </span>
                                   </div>
@@ -877,14 +919,14 @@ export function DigitalMarketing() {
                                     <h4 className="text-base font-black text-white leading-tight">
                                       {currentSlide.headline}
                                     </h4>
-                                    <p className="text-sm text-white/80">
+                                    <p className="text-[11px] text-gray-300">
                                       {currentSlide.subhead}
                                     </p>
                                   </div>
                                 </div>
 
                                 {/* Image Half */}
-                                <div className="w-1/2 h-full relative overflow-hidden bg-black/40 border-r border-white/15">
+                                <div className="w-1/2 h-full relative overflow-hidden bg-black/40 border-r border-gray-800">
                                   {currentStyle.showProduct && (
                                     <img
                                       src={currentStyle.customImageUrl || currentSlide.imageUrl}
@@ -901,17 +943,17 @@ export function DigitalMarketing() {
                             {currentStyle.layout === "compact" && (
                               <div className="p-6 h-full w-full flex flex-col justify-between items-center text-center">
                                 <div className="w-full flex items-center justify-between">
-                                  <span className="bg-brand-primary/90 text-white text-sm font-black px-3 py-1 rounded-full">
+                                  <span className="bg-brand-primary/90 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
                                     الشريحة {activeSlideIndex + 1} من {generatedCarousel.slides.length}
                                   </span>
-                                  <span className="text-sm font-black text-white/80">
+                                  <span className="text-[11px] font-black text-white/80 uppercase tracking-widest">
                                     CUTSCENE
                                   </span>
                                 </div>
 
                                 <div className="flex flex-col items-center gap-3 my-auto w-full">
                                   {currentStyle.showProduct && (
-                                    <div className="w-32 h-32 rounded-2xl overflow-hidden border-2 border-brand-primary/40 bg-black/20">
+                                    <div className="w-32 h-32 rounded-2xl overflow-hidden border-2 border-brand-primary/40 shadow-xl bg-black/20">
                                       <img
                                         src={currentStyle.customImageUrl || currentSlide.imageUrl}
                                         alt="Slide Visual"
@@ -925,7 +967,7 @@ export function DigitalMarketing() {
                                     <h4 className="text-lg font-black text-white leading-tight">
                                       {currentSlide.headline}
                                     </h4>
-                                    <p className="text-sm text-white/80">
+                                    <p className="text-xs text-gray-300">
                                       {currentSlide.subhead}
                                     </p>
                                   </div>
@@ -937,7 +979,7 @@ export function DigitalMarketing() {
                             <button
                               onClick={() => handleGenerateSlideImage(activeSlideIndex)}
                               disabled={currentSlide.isGeneratingImage}
-                              className="absolute top-4 left-4 bg-black/70 hover:bg-brand-primary text-white p-2 rounded-2xl backdrop-blur-md border border-white/10 transition-colors opacity-0 group-hover:opacity-100 flex items-center gap-1.5 text-sm font-bold"
+                              className="absolute top-4 left-4 bg-black/70 hover:bg-brand-primary text-white p-2 rounded-2xl backdrop-blur-md border border-white/10 transition-all opacity-0 group-hover:opacity-100 flex items-center gap-1.5 text-[10px] font-bold"
                             >
                               {currentSlide.isGeneratingImage ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -951,69 +993,69 @@ export function DigitalMarketing() {
                           </div>
 
                           {/* Quick Customize Slate Under Mockup */}
-                          <div className="bg-white/10 p-4 rounded-2xl border border-white/15 space-y-3">
+                          <div className="bg-gray-800/50 p-4 rounded-2xl border border-gray-700/40 space-y-3">
                             {/* Line 1: Background & Filter */}
-                            <div className="grid grid-cols-2 gap-3 text-sm">
+                            <div className="grid grid-cols-2 gap-3 text-xs">
                               <div>
-                                <label className="block text-white/80 font-bold mb-1">الخلفية السينمائية</label>
+                                <label className="block text-gray-400 font-bold mb-1">الخلفية السينمائية</label>
                                 <select
                                   value={currentStyle.background}
                                   onChange={(e) => updateCurrentStyle({ background: e.target.value as any })}
-                                  className="w-full bg-brand-dark border border-white/15 rounded-xl px-2.5 py-1.5 text-white text-sm focus:outline-none focus:border-brand-primary"
+                                  className="w-full bg-gray-900 border border-gray-700 rounded-xl px-2.5 py-1.5 text-white text-[11px] focus:outline-none focus:border-brand-primary"
                                 >
-                                  <option value="bg-gray-950">أسود فحم </option>
-                                  <option value="bg-slate-900">رمادي سينما </option>
-                                  <option value="bg-red-950">أحمر داكن </option>
-                                  <option value="bg-indigo-950">أزرق ليلي </option>
-                                  <option value="bg-amber-950">ذهبي دافئ </option>
-                                  <option value="bg-zinc-900">فولاذي كلاسيك </option>
+                                  <option value="bg-gray-950">أسود فحم 🖤</option>
+                                  <option value="bg-slate-900">رمادي سينما 🎬</option>
+                                  <option value="bg-red-950">أحمر داكن 🧛</option>
+                                  <option value="bg-indigo-950">أزرق ليلي 🌌</option>
+                                  <option value="bg-amber-950">ذهبي دافئ 🌅</option>
+                                  <option value="bg-zinc-900">فولاذي كلاسيك 🎞️</option>
                                 </select>
                               </div>
 
                               <div>
-                                <label className="block text-white/80 font-bold mb-1">الفلتر الفني</label>
+                                <label className="block text-gray-400 font-bold mb-1">الفلتر الفني</label>
                                 <select
                                   value={currentStyle.filter}
                                   onChange={(e) => updateCurrentStyle({ filter: e.target.value as any })}
-                                  className="w-full bg-brand-dark border border-white/15 rounded-xl px-2.5 py-1.5 text-white text-sm focus:outline-none focus:border-brand-primary"
+                                  className="w-full bg-gray-900 border border-gray-700 rounded-xl px-2.5 py-1.5 text-white text-[11px] focus:outline-none focus:border-brand-primary"
                                 >
-                                  <option value="none">بدون فلتر </option>
-                                  <option value="cinematic">سينمائي ناعم </option>
-                                  <option value="noir">أبيض وأسود كلاسيك </option>
-                                  <option value="warm">ألوان دافئة غنية </option>
-                                  <option value="neon">نيون متوهج </option>
-                                  <option value="poster">بوستر عالي التباين </option>
+                                  <option value="none">بدون فلتر ⚪</option>
+                                  <option value="cinematic">سينمائي ناعم 🎬</option>
+                                  <option value="noir">أبيض وأسود كلاسيك 🎞️</option>
+                                  <option value="warm">ألوان دافئة غنية 🌅</option>
+                                  <option value="neon">نيون متوهج 🌌</option>
+                                  <option value="poster">بوستر عالي التباين 🔥</option>
                                 </select>
                               </div>
                             </div>
 
                             {/* Line 2: Layout & Alignment */}
-                            <div className="grid grid-cols-2 gap-3 text-sm">
+                            <div className="grid grid-cols-2 gap-3 text-xs">
                               <div>
-                                <label className="block text-white/80 font-bold mb-1">صيغة التخطيط</label>
+                                <label className="block text-gray-400 font-bold mb-1">صيغة التخطيط</label>
                                 <select
                                   value={currentStyle.layout}
                                   onChange={(e) => updateCurrentStyle({ layout: e.target.value as any })}
-                                  className="w-full bg-brand-dark border border-white/15 rounded-xl px-2.5 py-1.5 text-white text-sm focus:outline-none focus:border-brand-primary"
+                                  className="w-full bg-gray-900 border border-gray-700 rounded-xl px-2.5 py-1.5 text-white text-[11px] focus:outline-none focus:border-brand-primary"
                                 >
-                                  <option value="overlay">نص بالأسفل (كامل) </option>
-                                  <option value="overlay-top">نص بالأعلى (كامل) </option>
-                                  <option value="split">شاشة منقسمة (نصفين) </option>
-                                  <option value="compact">منتج عائم بالوسط </option>
+                                  <option value="overlay">نص بالأسفل (كامل) 🔽</option>
+                                  <option value="overlay-top">نص بالأعلى (كامل) 🔼</option>
+                                  <option value="split">شاشة منقسمة (نصفين) 🌓</option>
+                                  <option value="compact">منتج عائم بالوسط 🎯</option>
                                 </select>
                               </div>
 
                               <div>
-                                <label className="block text-white/80 font-bold mb-1">محاذاة النص</label>
+                                <label className="block text-gray-400 font-bold mb-1">محاذاة النص</label>
                                 <div className="flex gap-1">
                                   {(["right", "center", "left"] as const).map((align) => (
                                     <button
                                       key={align}
                                       onClick={() => updateCurrentStyle({ textAlignment: align })}
-                                      className={`flex-1 py-1 px-2 rounded-lg border text-sm font-bold transition-colors ${
+                                      className={`flex-1 py-1 px-2 rounded-lg border text-[10px] font-bold transition-all ${
                                         currentStyle.textAlignment === align
                                           ? "bg-brand-primary border-brand-primary text-white"
-                                          : "bg-brand-dark border-white/15 text-white/80 hover:bg-white/10"
+                                          : "bg-gray-900 border-gray-700 text-gray-300 hover:bg-gray-800"
                                       }`}
                                     >
                                       {align === "right" ? "يمين" : align === "center" ? "وسط" : "يسار"}
@@ -1024,20 +1066,20 @@ export function DigitalMarketing() {
                             </div>
 
                             {/* Slider: Product Scale & Visibility Toggle */}
-                            <div className="flex items-center justify-between pt-1 border-t border-white/15 text-sm">
-                              <label className="flex items-center gap-2 text-white/80 cursor-pointer">
+                            <div className="flex items-center justify-between pt-1 border-t border-gray-700/50 text-[11px]">
+                              <label className="flex items-center gap-2 text-gray-300 cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={currentStyle.showProduct}
                                   onChange={(e) => updateCurrentStyle({ showProduct: e.target.checked })}
-                                  className="rounded border-white/15 bg-brand-dark text-brand-primary focus:ring-brand-primary h-3.5 w-3.5"
+                                  className="rounded border-gray-700 bg-gray-900 text-brand-primary focus:ring-brand-primary h-3.5 w-3.5"
                                 />
                                 <span>إظهار صورة المنتج بالشريحة</span>
                               </label>
 
                               {currentStyle.showProduct && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-white/80">حجم الصورة:</span>
+                                  <span className="text-gray-400">حجم الصورة:</span>
                                   <input
                                     type="range"
                                     min="0.8"
@@ -1045,7 +1087,7 @@ export function DigitalMarketing() {
                                     step="0.05"
                                     value={currentStyle.productScale}
                                     onChange={(e) => updateCurrentStyle({ productScale: parseFloat(e.target.value) })}
-                                    className="w-24 accent-brand-primary h-1 bg-white/10 rounded-lg appearance-none cursor-pointer"
+                                    className="w-24 accent-brand-primary h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer"
                                   />
                                   <span className="text-brand-primary font-bold">{Math.round(currentStyle.productScale * 100)}%</span>
                                 </div>
@@ -1055,16 +1097,16 @@ export function DigitalMarketing() {
                         </div>
 
                         {/* Column 2: Slide Narrative, Swapper & Unified Presets (Col span 6) */}
-                        <div className="xl:col-span-6 space-y-4 text-sm">
+                        <div className="xl:col-span-6 space-y-4 text-xs">
                           {/* Title & Copy Editors */}
-                          <div className="bg-white/10 p-4 rounded-2xl border border-white/15 space-y-3">
-                            <span className="text-sm text-brand-primary font-bold block">
-                              محرر نصوص الشريحة (لتعديل نصوص المعاينة مباشرة)
+                          <div className="bg-gray-800/60 p-4 rounded-2xl border border-gray-700/50 space-y-3">
+                            <span className="text-[10px] text-brand-primary font-bold uppercase tracking-wider block">
+                              📝 محرر نصوص الشريحة (لتعديل نصوص المعاينة مباشرة)
                             </span>
                             
                             <div className="space-y-2">
                               <div>
-                                <label className="block text-white/80 text-sm mb-1 font-bold">العنوان العريض (Headline)</label>
+                                <label className="block text-gray-400 text-[10px] mb-1 font-bold">العنوان العريض (Headline)</label>
                                 <input
                                   type="text"
                                   value={currentSlide.headline}
@@ -1073,12 +1115,12 @@ export function DigitalMarketing() {
                                     updated[activeSlideIndex].headline = e.target.value;
                                     setGeneratedCarousel({ ...generatedCarousel, slides: updated });
                                   }}
-                                  className="w-full bg-brand-dark border border-white/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-brand-primary transition-colors font-bold"
+                                  className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-brand-primary transition-all font-bold"
                                 />
                               </div>
 
                               <div>
-                                <label className="block text-white/80 text-sm mb-1 font-bold">العنوان الفرعي (Subhead)</label>
+                                <label className="block text-gray-400 text-[10px] mb-1 font-bold">العنوان الفرعي (Subhead)</label>
                                 <input
                                   type="text"
                                   value={currentSlide.subhead}
@@ -1087,18 +1129,18 @@ export function DigitalMarketing() {
                                     updated[activeSlideIndex].subhead = e.target.value;
                                     setGeneratedCarousel({ ...generatedCarousel, slides: updated });
                                   }}
-                                  className="w-full bg-brand-dark border border-white/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-brand-primary transition-colors"
+                                  className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-brand-primary transition-all"
                                 />
                               </div>
                             </div>
                           </div>
 
                           {/* Product Image Swapper */}
-                          <div className="bg-white/10 p-4 rounded-2xl border border-white/15 space-y-2.5">
-                            <span className="text-sm text-brand-light font-bold block">
-                              مبدّل صور المنتجات (انقر لتطبيق صورة منتج آخر فوراً على هذه الشريحة)
+                          <div className="bg-gray-800/40 p-4 rounded-2xl border border-gray-700/30 space-y-2.5">
+                            <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">
+                              🔄 مبدّل صور المنتجات (انقر لتطبيق صورة منتج آخر فوراً على هذه الشريحة)
                             </span>
-                            <p className="text-sm text-white/80">
+                            <p className="text-[10px] text-gray-400">
                               يمكنك سحب أي من صور المنتجات التي حددتها للحملة واستبدال الخلفية الحالية بها لترتيب السلسلة:
                             </p>
                             
@@ -1108,16 +1150,16 @@ export function DigitalMarketing() {
                                   key={p.id}
                                   onClick={() => {
                                     updateCurrentStyle({ customImageUrl: p.image_main });
-                                    toast.success(`تم تبديل صورة الشريحة بصورة: ${p.title} `);
+                                    toast.success(`تم تبديل صورة الشريحة بصورة: ${p.title} 📸`);
                                   }}
-                                  className={`relative w-12 h-12 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-colors ${
+                                  className={`relative w-12 h-12 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
                                     currentStyle.customImageUrl === p.image_main
                                       ? "border-brand-primary scale-110 shadow"
-                                      : "border-white/15 hover:border-white/40"
+                                      : "border-gray-700 hover:border-gray-500"
                                   }`}
                                   title={p.title}
                                 >
-                                  <img referrerPolicy="no-referrer"
+                                  <img
                                     src={p.image_main}
                                     alt={p.title}
                                     className="w-full h-full object-cover"
@@ -1128,15 +1170,15 @@ export function DigitalMarketing() {
                           </div>
 
                           {/* Slide Narrative & Objectives */}
-                          <div className="bg-white/10 p-4 rounded-2xl border border-white/15 space-y-1.5">
-                            <span className="text-sm text-brand-light font-bold block">
-                              الهدف والتسلسل الروائي لهذه الشريحة
+                          <div className="bg-gray-800/40 p-4 rounded-2xl border border-gray-700/30 space-y-1.5">
+                            <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">
+                              🎯 الهدف والتسلسل الروائي لهذه الشريحة
                             </span>
-                            <h5 className="font-bold text-white text-sm flex items-center gap-1">
+                            <h5 className="font-bold text-white text-xs flex items-center gap-1">
                               <span>شريحة:</span>
                               <span className="text-brand-primary">{currentSlide.slideTitle}</span>
                             </h5>
-                            <p className="text-white/80 leading-relaxed text-sm">
+                            <p className="text-gray-300 leading-relaxed text-[11px]">
                               {currentSlide.caption}
                             </p>
                           </div>
@@ -1145,36 +1187,36 @@ export function DigitalMarketing() {
                           <div className="bg-brand-primary/10 border border-brand-primary/20 p-4 rounded-2xl space-y-2.5">
                             <div className="flex items-center gap-1.5 text-brand-primary font-bold">
                               <Layers className="w-4 h-4" />
-                              <span className="text-sm">تطبيق سمة موحدة على كامل السلسلة (لتناسق رهيب)</span>
+                              <span className="text-xs">تطبيق سمة موحدة على كامل السلسلة (لتناسق رهيب)</span>
                             </div>
-                            <p className="text-sm text-white/80 leading-normal">
+                            <p className="text-[11px] text-gray-400 leading-normal">
                               كل صورة يجب أن تمشي مع التي قبلها بشكل متناسق. انقر لتطبيق فلتر وخلفية متناسقة وموحدة على كل السلايدز بضغطة واحدة:
                             </p>
                             
-                            <div className="grid grid-cols-2 gap-2 text-sm font-bold">
+                            <div className="grid grid-cols-2 gap-2 text-[10px] font-bold">
                               <button
                                 onClick={() => applyPresetToAll('cinematic')}
-                                className="bg-brand-dark border border-white/15 hover:border-brand-primary text-white/80 p-2 rounded-xl transition-colors flex items-center justify-center gap-1"
+                                className="bg-gray-900 border border-gray-700 hover:border-brand-primary text-gray-200 p-2 rounded-xl transition-all flex items-center justify-center gap-1"
                               >
-                                <span>سينمائي معتم</span>
+                                <span>🎬 سينمائي معتم</span>
                               </button>
                               <button
                                 onClick={() => applyPresetToAll('cyberpunk')}
-                                className="bg-brand-dark border border-white/15 hover:border-brand-primary text-white/80 p-2 rounded-xl transition-colors flex items-center justify-center gap-1"
+                                className="bg-gray-900 border border-gray-700 hover:border-brand-primary text-gray-200 p-2 rounded-xl transition-all flex items-center justify-center gap-1"
                               >
-                                <span>نيون متوهج</span>
+                                <span>🌌 نيون متوهج</span>
                               </button>
                               <button
                                 onClick={() => applyPresetToAll('retro')}
-                                className="bg-brand-dark border border-white/15 hover:border-brand-primary text-white/80 p-2 rounded-xl transition-colors flex items-center justify-center gap-1"
+                                className="bg-gray-900 border border-gray-700 hover:border-brand-primary text-gray-200 p-2 rounded-xl transition-all flex items-center justify-center gap-1"
                               >
-                                <span>ألوان دافئة</span>
+                                <span>🌅 ألوان دافئة</span>
                               </button>
                               <button
                                 onClick={() => applyPresetToAll('classic')}
-                                className="bg-brand-dark border border-white/15 hover:border-brand-primary text-white/80 p-2 rounded-xl transition-colors flex items-center justify-center gap-1"
+                                className="bg-gray-900 border border-gray-700 hover:border-brand-primary text-gray-200 p-2 rounded-xl transition-all flex items-center justify-center gap-1"
                               >
-                                <span>أبيض وأسود</span>
+                                <span>🎞️ أبيض وأسود</span>
                               </button>
                             </div>
                           </div>
@@ -1184,12 +1226,12 @@ export function DigitalMarketing() {
                   })()}
 
                   {/* Carousel Pagination & Slider Controls */}
-                  <div className="pt-4 border-t border-white/15 flex items-center justify-between">
+                  <div className="pt-4 border-t border-gray-800 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setActiveSlideIndex((prev) => Math.max(0, prev - 1))}
                         disabled={activeSlideIndex === 0}
-                        className="bg-white/10 hover:bg-white/10 disabled:opacity-30 p-3 rounded-2xl text-white transition-colors"
+                        className="bg-gray-800 hover:bg-gray-700 disabled:opacity-30 p-3 rounded-2xl text-white transition-all"
                       >
                         <ChevronRight className="w-5 h-5" />
                       </button>
@@ -1199,8 +1241,8 @@ export function DigitalMarketing() {
                           <button
                             key={idx}
                             onClick={() => setActiveSlideIndex(idx)}
-                            className={`h-2.5 rounded-full transition-colors ${
-                              activeSlideIndex === idx ? "w-8 bg-brand-primary" : "w-2.5 bg-white/10 hover:bg-white/20"
+                            className={`h-2.5 rounded-full transition-all ${
+                              activeSlideIndex === idx ? "w-8 bg-brand-primary" : "w-2.5 bg-gray-700 hover:bg-gray-600"
                             }`}
                           />
                         ))}
@@ -1209,7 +1251,7 @@ export function DigitalMarketing() {
                       <button
                         onClick={() => setActiveSlideIndex((prev) => Math.min(generatedCarousel.slides.length - 1, prev + 1))}
                         disabled={activeSlideIndex === generatedCarousel.slides.length - 1}
-                        className="bg-white/10 hover:bg-white/10 disabled:opacity-30 p-3 rounded-2xl text-white transition-colors"
+                        className="bg-gray-800 hover:bg-gray-700 disabled:opacity-30 p-3 rounded-2xl text-white transition-all"
                       >
                         <ChevronLeft className="w-5 h-5" />
                       </button>
@@ -1218,9 +1260,9 @@ export function DigitalMarketing() {
                     <button
                       onClick={() => {
                         navigator.clipboard.writeText(generatedCarousel.mainCaption);
-                        toast.success("تم نسخ الكابشن الشامل للمنشور! ");
+                        toast.success("تم نسخ الكابشن الشامل للمنشور! 📋");
                       }}
-                      className="bg-white/10 hover:bg-white/10 text-white px-4 py-2.5 rounded-2xl text-sm font-bold transition-colors flex items-center gap-2"
+                      className="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2"
                     >
                       <Copy className="w-4 h-4" />
                       <span>نسخ كابشن المنشور</span>
@@ -1234,7 +1276,7 @@ export function DigitalMarketing() {
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-lg font-bold text-white">لم يتم إنشاء سلسلة بعد</h3>
-                    <p className="text-sm text-white/80 max-w-sm">
+                    <p className="text-xs text-gray-400 max-w-sm">
                       اختر المنتجات واضغط على "إنشاء السلسلة التسويقية والمتناسقة الآن" لرؤية السلايدات والمرئيات هنا بشكل تفاعلي.
                     </p>
                   </div>
@@ -1244,6 +1286,6 @@ export function DigitalMarketing() {
           </motion.div>
         )}
       </AnimatePresence>
-    </Page>
+    </div>
   );
 }

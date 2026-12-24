@@ -2,6 +2,7 @@ import express from "express";
 import { createServer as createViteServer } from "vite";
 import cors from "cors";
 import path from "path";
+import multer from "multer";
 import fs from "fs";
 import * as dotenv from "dotenv";
 import crypto from "crypto";
@@ -43,9 +44,6 @@ import { initDb, db } from "./src/server/db";
 import { trackVisitor, startVisitorReporting } from "./src/server/services/visitorService";
 import { verifyTicket } from "./src/server/middleware/authMiddleware";
 import { isAdmin } from "./src/server/middleware/adminMiddleware";
-import { squeezed, squeezedJson } from "./src/server/middleware/squeezed";
-import { imageUpload } from "./src/server/middleware/imageUpload";
-import discoveryRoutes from "./src/server/routes/discoveryRoutes";
 
 const __dirname = process.cwd();
 
@@ -56,7 +54,6 @@ if (!fs.existsSync(path.join(__dirname, 'uploads'))) {
 
 async function startServer() {
   const app = express();
-  app.set("trust proxy", 1); // one proxy in front, so req.ip is the visitor and not the proxy
   const PORT = 3000;
 
   // 1. CORS Middleware (Must be FIRST)
@@ -114,13 +111,7 @@ async function startServer() {
   app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
   // Static file serving for uploads
-  app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
-    setHeaders: (res, filePath) => {
-      res.setHeader("X-Content-Type-Options", "nosniff");
-      res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
-      if (!/\.(jpe?g|png|webp)$/i.test(filePath)) res.setHeader("Content-Disposition", "attachment");
-    },
-  }));
+  app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
   app.get("/test-api", (req, res) => {
     res.json({ message: "API is reachable" });
@@ -133,7 +124,6 @@ async function startServer() {
   app.set('strict routing', false);
   
   // Check DB connection for all API routes
-  apiRouter.use(squeezedJson);
   apiRouter.use(checkDbConnection);
   
   apiRouter.use("/auth", authRoutes);
@@ -150,7 +140,41 @@ async function startServer() {
   apiRouter.use("/telegram", telegramRoutes);
 
   // File upload route
-  apiRouter.post("/upload", verifyTicket, isAdmin, imageUpload());
+  const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+      cb(null, path.join(__dirname, 'uploads/'));
+    },
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      const uuid = crypto.randomUUID();
+      cb(null, `${uuid}${ext}`);
+    }
+  });
+
+  const upload = multer({
+    storage,
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+    fileFilter: (req, file, cb) => {
+      const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (allowedMimeTypes.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new Error("Only JPEG, PNG and WEBP image files are allowed."));
+      }
+    }
+  });
+
+  apiRouter.post("/upload", verifyTicket, isAdmin, (req, res) => {
+    upload.single("image")(req, res, (err: any) => {
+      if (err) {
+        return res.status(400).json({ message: err.message || "Failed to upload file." });
+      }
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded." });
+      }
+      res.json({ url: `/uploads/${req.file.filename}` });
+    });
+  });
 
   apiRouter.get("/health", async (req, res) => {
     try {
@@ -232,14 +256,10 @@ async function startServer() {
     res.redirect("/#/telegram-app");
   });
 
-  // Plain pages and lists for search engines and AI assistants
-  app.use(discoveryRoutes);
-
-  // The built site. Development shows the source instead, so an old build never gets in its way.
+  // Serve static assets from dist folder if dist directory exists
   const distPath = path.join(process.cwd(), 'dist');
-  if (isProd && fs.existsSync(distPath)) {
-    app.use(squeezed(distPath));
-    app.use(express.static(distPath, { setHeaders: (res, file) => res.setHeader("Cache-Control", /[\\/]assets[\\/]/.test(file) ? "public, max-age=31536000, immutable" : /\.(webp|png|jpe?g|svg|bin|glb|ttf|woff2?|aac)$/.test(file) ? "public, max-age=604800" : "no-cache") }));
+  if (fs.existsSync(distPath)) {
+    app.use(express.static(distPath));
   }
 
   // Vite middleware for development

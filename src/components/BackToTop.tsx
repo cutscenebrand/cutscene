@@ -8,10 +8,8 @@ export function BackToTop() {
   const location = useLocation();
 
   useEffect(() => {
-    // On phones it would sit on prices and buttons, so it only comes while someone is on the way up.
-    let last = window.scrollY;
-    const toggleVisibility = () => { const y = window.scrollY, up = y < last - 4, down = y > last + 4; if (up || down) { setIsVisible(y > 900 && (up || window.innerWidth >= 768)); last = y; } };
-    window.addEventListener("scroll", toggleVisibility, { passive: true });
+    const toggleVisibility = () => setIsVisible(window.scrollY > 300);
+    window.addEventListener("scroll", toggleVisibility);
     return () => window.removeEventListener("scroll", toggleVisibility);
   }, []);
 
@@ -27,10 +25,9 @@ export function BackToTop() {
   return (
     <button
       onClick={scrollToTop}
-      id="back-to-top"
-      aria-label="ارجع لفوق"
+      aria-label="Back to top"
       className={cn(
-        "fixed bottom-28 right-4 md:bottom-8 md:right-8 p-3 rounded-full bg-brand-dark text-white shadow-lg transition duration-300 z-50 hover:bg-brand-primary hover:-translate-y-1 border border-white/5",
+        "fixed bottom-24 sm:bottom-24 md:bottom-24 right-6 p-3 rounded-full bg-brand-dark text-white shadow-lg transition-all duration-300 z-50 hover:bg-brand-primary hover:-translate-y-1 border border-white/5",
         isVisible
           ? "opacity-100 translate-y-0"
           : "opacity-0 translate-y-10 pointer-events-none",

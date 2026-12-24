@@ -1,5 +1,4 @@
-import { useRef } from "react";
-import { motion, useInView } from "motion/react";
+import { motion } from "motion/react";
 import { Film } from "lucide-react";
 
 interface CinematicLoaderProps {
@@ -23,14 +22,9 @@ export const CinematicLoader = ({ size = "md", label, className = "" }: Cinemati
     xl: 64
   };
 
-  // Dozens of these wait below the screen on long pages. Spinning them all there slows the whole page down.
-  const box = useRef<HTMLDivElement>(null);
-  const seen = useInView(box);
-
   return (
-    <div ref={box} className={`flex flex-col items-center justify-center gap-6 ${className}`}>
+    <div className={`flex flex-col items-center justify-center gap-6 ${className}`}>
       <div className={`relative ${sizeClasses[size]} flex items-center justify-center`}>
-        {seen && <>
         {/* Outer Glow */}
         <motion.div
           className="absolute inset-0 bg-brand-primary/20 blur-xl rounded-full"
@@ -75,7 +69,6 @@ export const CinematicLoader = ({ size = "md", label, className = "" }: Cinemati
            animate={{ scale: [0.8, 1.2, 0.8], opacity: [0.1, 0.3, 0.1] }}
            transition={{ duration: 1.5, repeat: Infinity }}
         />
-        </>}
       </div>
 
       {label && (

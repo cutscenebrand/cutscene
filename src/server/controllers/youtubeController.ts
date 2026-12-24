@@ -8,22 +8,7 @@ let memoryCache: {
   channelHandle: string;
   channelId: string;
   cachedAt: number;
-  videos: Video[];
 } | null = null;
-
-export interface Video { id: string; title: string; publishedAt: string; views: number; short: boolean }
-
-const plain = (s = "") => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
-/** The channel's newest videos, from YouTube's public feed. */
-const readFeed = (xml: string): Video[] => xml.split("<entry>").slice(1).flatMap((entry) => {
-  const id = entry.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1];
-  return id ? [{ id, title: plain(entry.match(/<title>([\s\S]*?)<\/title>/)?.[1]), publishedAt: entry.match(/<published>(.*?)<\/published>/)?.[1] ?? "", views: Number(entry.match(/<media:statistics views="(\d+)"/)?.[1] ?? 0), short: /href="[^"]*\/shorts\//.test(entry) }] : [];
-});
-const loadFeed = async (channelId: string): Promise<Video[]> => {
-  if (!/^UC[\w-]{22}$/.test(channelId)) return [];
-  const answer = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, { signal: AbortSignal.timeout(8000) });
-  return answer.ok ? readFeed(await answer.text()) : [];
-};
 
 const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes cache
 
@@ -57,12 +42,10 @@ export async function getLatestVideo(req: Request, res: Response) {
 
     // 2. If manual override is set, return it directly
     if (manualVideoId) {
-      const videos = await loadFeed(channelId).catch(() => [] as Video[]);
       return res.json({
         success: true,
-        videos,
         videoId: manualVideoId,
-        title: videos.find((v) => v.id === manualVideoId)?.title || "الفيديو المختار من القناة",
+        title: "الفيديو المختار من القناة",
         channelHandle,
         channelUrl: `https://www.youtube.com/${channelHandle}`,
         embedUrl: `https://www.youtube.com/embed/${manualVideoId}`,
@@ -78,7 +61,6 @@ export async function getLatestVideo(req: Request, res: Response) {
       return res.json({
         success: true,
         videoId: memoryCache.videoId,
-        videos: memoryCache.videos,
         title: memoryCache.title,
         publishedAt: memoryCache.publishedAt,
         channelHandle: memoryCache.channelHandle,
@@ -116,10 +98,35 @@ export async function getLatestVideo(req: Request, res: Response) {
     let videoTitle = "";
     let publishedAt = "";
 
-    let videos: Video[] = [];
     if (channelId) {
-      videos = await loadFeed(channelId).catch((err) => { console.warn("YouTube RSS feed fetch error:", err); return []; });
-      if (videos.length) { latestVideoId = videos[0].id; videoTitle = videos[0].title; publishedAt = videos[0].publishedAt; }
+      try {
+        const rssRes = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
+          headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
+        });
+
+        if (rssRes.ok) {
+          const xml = await rssRes.text();
+          const entries = xml.split("<entry>");
+          if (entries.length > 1) {
+            const firstEntry = entries[1];
+            const vIdMatch = firstEntry.match(/<yt:videoId>(.*?)<\/yt:videoId>/);
+            const titleMatch = firstEntry.match(/<title>(.*?)<\/title>/);
+            const pubMatch = firstEntry.match(/<published>(.*?)<\/published>/);
+
+            if (vIdMatch && vIdMatch[1]) {
+              latestVideoId = vIdMatch[1].trim();
+              videoTitle = titleMatch ? titleMatch[1]
+                .replace(/&quot;/g, '"')
+                .replace(/&amp;/g, '&')
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>') : "";
+              publishedAt = pubMatch ? pubMatch[1] : "";
+            }
+          }
+        }
+      } catch (rssErr) {
+        console.warn("YouTube RSS feed fetch error:", rssErr);
+      }
     }
 
     // Fallback scraping if RSS failed
@@ -154,14 +161,12 @@ export async function getLatestVideo(req: Request, res: Response) {
       publishedAt: publishedAt || new Date().toISOString(),
       channelHandle,
       channelId,
-      cachedAt: now,
-      videos
+      cachedAt: now
     };
 
     return res.json({
       success: true,
       videoId: latestVideoId,
-      videos,
       title: videoTitle,
       publishedAt: publishedAt || new Date().toISOString(),
       channelHandle,

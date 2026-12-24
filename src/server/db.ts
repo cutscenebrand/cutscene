@@ -3,10 +3,9 @@ import crypto from "crypto";
 
 dotenv.config();
 
-const workerUrl = process.env.CLOUDFLARE_WORKER_URL ?? "";
-if (!workerUrl) throw new Error("CLOUDFLARE_WORKER_URL is missing: put the database's address in .env, or in the hosting's settings.");
+const workerUrl = process.env.CLOUDFLARE_WORKER_URL || "https://cutscene-store.yossplays9714.workers.dev/";
 
-console.log("📡 Connecting to database via Cloudflare Worker");
+console.log(`📡 Connecting to database via Cloudflare Worker at: ${workerUrl}`);
 
 export let isDbReady = false;
 
@@ -46,8 +45,8 @@ export const db = {
         }),
       });
 
-      // Never log values or answers: they hold customers' names, phones, addresses and password hashes.
-      if (process.env.DEBUG_SQL === "true") console.log(`📡 SQL Executing: ${sql.substring(0, 100)}${sql.length > 100 ? '...' : ''}`);
+      console.log(`📡 SQL Executing: ${sql.substring(0, 100)}${sql.length > 100 ? '...' : ''}`);
+      if (args.length > 0) console.log(`📦 Args:`, JSON.stringify(args));
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -55,6 +54,7 @@ export const db = {
       }
 
       const result = await response.json();
+      console.log(`📥 Database Raw Response:`, JSON.stringify(result));
       
       // Handle LibSQL HTTP API nested structure (results[0].response.result)
       let rawResult = result;
@@ -103,6 +103,7 @@ export const db = {
         }
       }
 
+      console.log(`📊 Normalized Rows (${rows.length}):`, JSON.stringify(rows).substring(0, 100));
       return {
         rows,
         columns: cols,

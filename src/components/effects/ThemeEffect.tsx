@@ -83,6 +83,30 @@ const Vignette = ({ color, bgImage }: { color: string, bgImage?: string }) => (
   </>
 );
 
+export const InlineQuote = ({ franchise }: { franchise: string | null }) => {
+  if (!franchise) return null;
+  const normalizedFranchise = franchise.toLowerCase().trim();
+  const theme = franchiseThemes[normalizedFranchise];
+  if (!theme) return null;
+
+  return (
+    <motion.div 
+      key={franchise}
+      initial={{ opacity: 0, y: 10, filter: "blur(5px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 1, ease: "easeOut" }}
+      className="w-full py-8 md:py-12 flex justify-center items-center pointer-events-none"
+    >
+      <div className="relative px-4 text-center">
+        <p className="font-brand text-lg md:text-2xl lg:text-3xl font-black uppercase tracking-[0.3em] italic" style={{ color: theme.primary, textShadow: `0 0 20px ${theme.primary}80, 0 0 40px ${theme.primary}40` }}>
+          "{theme.quote}"
+        </p>
+        <div className="h-px w-2/3 max-w-md mx-auto mt-6 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+      </div>
+    </motion.div>
+  );
+};
+
 // --- Effect Components ---
 
 const SnowEffect = React.memo(() => {

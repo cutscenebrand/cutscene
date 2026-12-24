@@ -1,4 +1,3 @@
-import { readPublicSettings } from "./settingsController";
 import { Request, Response } from "express";
 import { db } from "../db";
 import crypto from "crypto";
@@ -11,7 +10,6 @@ export const getProducts = async (req: Request, res: Response) => {
       SELECT p.*, c.name as collection_name, c.poster_url as collection_poster, c.spotify_url as collection_spotify_url
       FROM products p
       LEFT JOIN collections c ON p.collection_id = c.id
-      WHERE p.id NOT LIKE 'bundle-%'
       ORDER BY p.created_at DESC
     `);
     const products = result.rows.map(row => ({
@@ -43,7 +41,6 @@ export const getProducts = async (req: Request, res: Response) => {
         heightCm: Number(row.sticker_height_cm),
       } : null,
       isSheetBuilderProduct: !!row.is_sheet_builder_product,
-      btsContent: JSON.parse((row.bts_content as string) || "null"),
       collection: row.collection_id ? {
         id: row.collection_id as string,
         name: row.collection_name as string,
@@ -508,11 +505,11 @@ export const getStats = async (req: Request, res: Response) => {
     }
 
     // 3. Low Stock Count
-    const lowStockCountResult = await db.execute("SELECT COUNT(*) as count FROM products WHERE (inventory_s + inventory_m + inventory_l) < 5 AND id NOT LIKE 'bundle-%'");
+    const lowStockCountResult = await db.execute("SELECT COUNT(*) as count FROM products WHERE (inventory_s + inventory_m + inventory_l) < 5");
     const lowStockCount = Number(lowStockCountResult.rows[0].count);
 
     // 4. Total Revenue
-    const revenueResult = await db.execute("SELECT SUM(total_amount) as total FROM orders WHERE status NOT IN ('Cancelled', 'cancelled', 'ملغي')");
+    const revenueResult = await db.execute("SELECT SUM(total_amount) as total FROM orders WHERE status != 'Cancelled'");
     const totalRevenue = Number(revenueResult.rows[0].total || 0);
 
     // 5. Conversion Rate (Orders / Page Views)
@@ -525,7 +522,7 @@ export const getStats = async (req: Request, res: Response) => {
     const revenueByDayResult = await db.execute(`
       SELECT DATE(created_at) as date, SUM(total_amount) as total
       FROM orders
-      WHERE created_at >= date('now', '-7 days') AND status NOT IN ('Cancelled', 'cancelled', 'ملغي')
+      WHERE created_at >= date('now', '-7 days') AND status != 'Cancelled'
       GROUP BY DATE(created_at)
       ORDER BY date ASC
     `);
@@ -572,7 +569,7 @@ export const getStats = async (req: Request, res: Response) => {
       SELECT u.name, u.phone, SUM(o.total_amount) as total_spend
       FROM orders o
       JOIN users u ON o.user_id = u.id
-      WHERE o.status NOT IN ('Cancelled', 'cancelled', 'ملغي')
+      WHERE o.status != 'Cancelled'
       GROUP BY u.id
       ORDER BY total_spend DESC
       LIMIT 5
@@ -614,7 +611,7 @@ export const getStats = async (req: Request, res: Response) => {
     const topGovernoratesResult = await db.execute(`
       SELECT governorate, COUNT(*) as count
       FROM orders
-      WHERE status NOT IN ('Cancelled', 'cancelled', 'ملغي') AND governorate IS NOT NULL AND governorate != ''
+      WHERE status != 'Cancelled' AND governorate IS NOT NULL AND governorate != ''
       GROUP BY governorate
       ORDER BY count DESC
       LIMIT 5
@@ -626,7 +623,7 @@ export const getStats = async (req: Request, res: Response) => {
       FROM order_items oi
       JOIN products p ON oi.product_id = p.id
       JOIN orders o ON oi.order_id = o.id
-      WHERE o.status NOT IN ('Cancelled', 'cancelled', 'ملغي')
+      WHERE o.status != 'Cancelled'
       GROUP BY p.is_gallery
     `);
     
@@ -649,7 +646,7 @@ export const getStats = async (req: Request, res: Response) => {
       FROM order_items oi
       JOIN products p ON oi.product_id = p.id
       JOIN orders o ON oi.order_id = o.id
-      WHERE o.status NOT IN ('Cancelled', 'cancelled', 'ملغي')
+      WHERE o.status != 'Cancelled'
       GROUP BY p.id
       ORDER BY total_sold DESC
       LIMIT 5
@@ -746,8 +743,6 @@ export const getSalesReports = async (req: Request, res: Response) => {
       SELECT p.title, SUM(oi.quantity) as total_sold
       FROM order_items oi
       JOIN products p ON oi.product_id = p.id
-      JOIN orders o ON oi.order_id = o.id
-      WHERE o.status NOT IN ('Cancelled', 'cancelled', 'ملغي')
       GROUP BY p.id
       ORDER BY total_sold DESC
       LIMIT 10
@@ -824,8 +819,15 @@ export const exportDatabase = async (req: Request, res: Response) => {
     }));
 
     // 3. Fetch Settings
-    // This file is published with the site, so it only gets the public settings.
-    const settingsObj = await readPublicSettings();
+    const settingsRes = await db.execute("SELECT * FROM settings");
+    const settingsObj: any = {};
+    settingsRes.rows.forEach(row => {
+      try {
+        settingsObj[row.key as string] = JSON.parse(row.value as string);
+      } catch (e) {
+        settingsObj[row.key as string] = row.value;
+      }
+    });
 
     const staticData = {
       timestamp: new Date().toISOString(),

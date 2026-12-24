@@ -74,27 +74,3 @@ export const DEFAULT_SHEET_TEMPLATES: StickerSheetTemplate[] = [
 
 export const DEFAULT_SHEET_TEMPLATE: StickerSheetTemplate = DEFAULT_SHEET_TEMPLATES[0];
 
-
-const parseJson = (value: any) => {
-  if (typeof value !== "string") return value;
-  try { return JSON.parse(value); } catch (e) { return undefined; }
-};
-
-/** The templates on sale, from saved settings. Used by the storefront and by the server when it prices a sheet. */
-export function resolveSheetTemplates(data: { stickerSheetTemplates?: any; stickerSheetTemplate?: any }): StickerSheetTemplate[] {
-  const list = parseJson(data.stickerSheetTemplates);
-  if (Array.isArray(list) && list.length > 0) return list;
-
-  const single = parseJson(data.stickerSheetTemplate);
-  if (!single) return DEFAULT_SHEET_TEMPLATES;
-  return [{
-    id: single.id || "template-custom-1",
-    name: single.name || "شيت A5 قياسي",
-    widthMm: single.widthMm || 148,
-    heightMm: single.heightMm || 210,
-    imageUrl: single.imageUrl || "",
-    safeArea: single.safeArea || { x: 10, y: 10, width: 128, height: 190 },
-    pricePerSheet: single.pricePerSheet || 100,
-    isDefault: true,
-  }];
-}

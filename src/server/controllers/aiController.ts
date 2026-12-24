@@ -240,28 +240,6 @@ Guidelines:
   }
 };
 
-/** Suggests a product's name, and its film, from the design itself. */
-export const suggestName = async (req: Request, res: Response) => {
-  const { image, films } = req.body ?? {}, data = typeof image === "string" && image.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
-  if (!data || data[2].length > 1_500_000) return res.status(400).json({ message: "الصورة مش واضحة للاقتراح" });
-  if (!process.env.GEMINI_API_KEY) return res.status(503).json({ message: "مفتاح Gemini مش متظبط على السيرفر" });
-  const known: string[] = (Array.isArray(films) ? films : []).map(String).slice(0, 200);
-  try {
-    const response = await getGemini().models.generateContent({
-      model: "gemini-3.6-flash",
-      contents: [{ role: "user", parts: [{ inlineData: { mimeType: data[1], data: data[2] } }, { text: `This is a printed design for a cinema merchandise shop. Answer in JSON: {"title": string, "film": string}.
-title: the product's name in English, 1 to 4 words. If the design has a readable slogan or name, use exactly that. Otherwise name the character or thing it shows. No words like T-shirt, poster or design.
-film: the one entry of this list it belongs to, copied exactly, or "" if none fits: ${JSON.stringify(known)}` }] }],
-      config: { responseMimeType: "application/json" },
-    });
-    const found = JSON.parse((response.text || "{}").replace(/```(?:json)?/gi, "").trim());
-    res.json({ title: String(found.title ?? "").trim().slice(0, 60), film: known.includes(found.film) ? found.film : "" });
-  } catch (error: any) {
-    console.error("Name suggestion failed:", error?.message ?? error);
-    res.status(502).json({ message: "الذكاء الاصطناعي مش بيرد دلوقتي" });
-  }
-};
-
 // --- Social Media AI Admin ---
 
 export const getSocialPosts = async (req: Request, res: Response) => {

@@ -5,11 +5,9 @@
     <link rel="icon" type="image/svg+xml" href="vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cutscene | ملابس مستوحاة من السينما</title>
-    <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin />
+    <link rel="preconnect" href="https://drive.google.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- The page does not wait for its font: it is swapped in when it comes. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&display=swap" media="print" onload="this.media='all'" />
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MLQ5QVK7GT"></script>
     <script>
@@ -20,46 +18,11 @@
 
       gtag('config', 'G-MLQ5QVK7GT');
     </script>
+    <!-- Telegram Web App Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
   <body>
-    <!-- The first picture of the opening film or of a film's world, on the screen before the site's code. The words are the same as in film/OpeningFilm.tsx. -->
-    <template id="boot-film">
-      <div dir="rtl" style="position:absolute;inset:0;background:#0a1626;color:#fff">
-        <picture><source media="(max-aspect-ratio: 849/1000)" srcset="/film/cinema/first.webp" /><img src="/film/cinema/first-wide.webp" alt="" fetchpriority="high" /></picture>
-        <div class="film-caption film-intro">
-          <div class="space-y-1.5 md:max-w-[23rem] lg:max-w-[31rem] md:space-y-3">
-            <h1 class="film-word font-brand text-[min(2.05rem,8.4vw)] font-black leading-[1.15] md:text-[2.8rem] lg:text-[3.6rem] md:leading-[1.2]">البس <br class="md:hidden" />مشهدك المفضل</h1>
-            <p class="film-word text-[min(0.8rem,3.25vw)] font-bold [--wait:0.12s] md:text-xl lg:whitespace-nowrap">تيشيرتات وهوديز وبوسترات من أفلامك ومسلسلاتك</p>
-          </div>
-          <div class="film-word flex gap-3 [--wait:0.24s]"><span class="film-button bg-white text-brand-dark">ادخل المتجر</span></div>
-        </div>
-      </div>
-    </template>
     <div id="root"></div>
-    <script>
-      // Where the whole front of the cinema fits between the header and the words, in any window: pixels to a metre, and the foot of its door. Also used by film/front.ts.
-      window.__front = function (w, h, tall) {
-        var md = w >= 768, low = h <= 520, head = md ? 96 : 76, wide = tall ? 6.7 : 11.9, high = tall ? 7.8 : 6.8;
-        // Above the words, or beside them where that shows it larger.
-        var over = h - head - (low ? 170 : md ? 282 : 178), k = Math.min((w - 12) / wide, over / high), x = w / 2, y = head + high * k + (over - high * k) * 0.55;
-        var room = w - (low ? 330 : w >= 1024 ? 560 : 430), up = h - head - (low ? (md ? 70 : 14) : 164), side = Math.min((room - 36) / wide, up / high);
-        if (!tall && side > k) { k = side; x = 12 + room / 2; y = head + high * k + (up - high * k) * 0.6; }
-        return { k: k, x: x, y: y };
-      };
-      // The first picture shows 40 by 20 metres, or 14 by 20 on a phone, with the foot of the door in the middle, 13 metres down.
-      window.__still = function (tall) {
-        var f = window.__front(document.documentElement.clientWidth, innerHeight, tall), across = tall ? 14 : 40;
-        return { position: "absolute", maxWidth: "none", width: across * f.k + "px", left: f.x - (across / 2) * f.k + "px", top: f.y - 13 * f.k + "px" };
-      };
-      (function () {
-        var path = (location.hash.slice(1) || "/").split("?")[0], world = /^\/world\/([\w-]+)$/.exec(path), tall = innerWidth / innerHeight < 0.85, box = document.createElement("div");
-        if (path !== "/" && !world) return;
-        box.id = "boot"; box.setAttribute("aria-hidden", "true");
-        if (world) { var still = new Image(); still.className = "world-first"; still.onerror = function () { box.remove(); }; still.style.cssText = "width:100%;height:100%;object-fit:cover"; still.src = "/worlds/" + world[1] + (tall ? "" : "-wide") + ".webp"; box.append(still); }
-        else { box.append(document.getElementById("boot-film").content.cloneNode(true)); Object.assign(box.querySelector("img").style, window.__still(tall)); }
-        document.body.classList.add("in-film"); document.body.prepend(box); window.__boot = performance.now();
-      })();
-    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

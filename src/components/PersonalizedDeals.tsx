@@ -6,12 +6,6 @@ import { Sparkles, TrendingUp, ChevronLeft, ChevronRight, Zap } from 'lucide-rea
 import { cn } from '../lib/utils';
 import { motion } from 'motion/react';
 
-/** The first twelve, with no more than two from one film. */
-const spread = (list: Product[]) => {
-  const seen = new Map<string, number>();
-  return list.filter((p) => { const film = p.franchise || p.id, n = seen.get(film) ?? 0; seen.set(film, n + 1); return n < 2; }).slice(0, 12);
-};
-
 export function PersonalizedDeals() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -135,7 +129,7 @@ export function PersonalizedDeals() {
 
     // Sort by recommendation score descending
     scored.sort((a, b) => b.score - a.score);
-    return spread(scored);
+    return scored.slice(0, 12);
   }, [products, behavior]);
 
   // Overall Trending / Bestsellers across all visitors
@@ -143,7 +137,7 @@ export function PersonalizedDeals() {
     if (!products.length) return [];
     
     const available = products.filter(p => !p.isComingSoon);
-    return spread([...available].sort((a, b) => {
+    return [...available].sort((a, b) => {
       // Primary: Box Office Hit
       if (a.isBoxOfficeHit && !b.isBoxOfficeHit) return -1;
       if (!a.isBoxOfficeHit && b.isBoxOfficeHit) return 1;
@@ -152,7 +146,7 @@ export function PersonalizedDeals() {
       if (ratingDiff !== 0) return ratingDiff;
       // Tertiary: Shuffled freshness
       return 0;
-    }));
+    }).slice(0, 12);
   }, [products]);
 
   const displayedProducts = activeTab === 'for_you' ? forYouProducts : trendingProducts;
@@ -161,7 +155,7 @@ export function PersonalizedDeals() {
     return (
       <section className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="font-brand text-2xl sm:text-3xl font-black tracking-tight text-brand-dark">مختارات ليك</h2>
+          <h2 className="font-brand text-2xl sm:text-3xl font-black tracking-tight text-brand-dark">Good deals</h2>
         </div>
         <div className="flex overflow-x-auto gap-3 sm:gap-4 pb-8 snap-x no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
           {[1, 2, 3, 4].map((i) => (
@@ -186,13 +180,16 @@ export function PersonalizedDeals() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="font-brand text-2xl sm:text-3xl font-black tracking-tight text-brand-dark">
-                مختارات ليك
+                Good Deals & Trends ⚡
               </h2>
+              <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 font-bold text-[11px] border border-purple-200">
+                خوارزمية الذكاء التكيفية
+              </span>
             </div>
-            <p className="mt-1 text-sm font-medium text-brand-dark/70">
+            <p className="text-xs text-gray-500 font-medium mt-0.5">
               {hasBehavior 
-                ? "على حسب اللي بتتفرج عليه" 
-                : "من كل فيلم حاجة"}
+                ? "تتحدث المنتجات تلقائياً بناءً على تصفحك واهتماماتك الأخيرة" 
+                : "أشهر المنتجات والـ Box Office Hits الأكثر مشاهدة وإقبالاً من جميع العملاء"}
             </p>
           </div>
         </div>
@@ -202,12 +199,12 @@ export function PersonalizedDeals() {
           <button 
             onClick={() => setActiveTab('trending')}
             className={cn(
-              "pb-3 min-h-11 text-base font-black transition flex items-center gap-1.5 relative",
-              activeTab === 'trending' ? "text-brand-primary font-bold" : "text-brand-dark/60 hover:text-brand-dark"
+              "pb-3 text-xs sm:text-sm font-black uppercase tracking-wider transition-all flex items-center gap-1.5 relative",
+              activeTab === 'trending' ? "text-brand-primary font-bold" : "text-gray-400 hover:text-gray-700"
             )}
           >
             <TrendingUp className="h-4 w-4" />
-            <span>من كل فيلم</span>
+            <span>الأكثر رواجاً (Trending)</span>
             {activeTab === 'trending' && (
               <motion.div layoutId="goodDealsTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-primary" />
             )}
@@ -216,27 +213,30 @@ export function PersonalizedDeals() {
           <button 
             onClick={() => setActiveTab('for_you')}
             className={cn(
-              "pb-3 min-h-11 text-base font-black transition relative flex items-center gap-1.5",
-              activeTab === 'for_you' ? "text-brand-primary font-bold" : "text-brand-dark/60 hover:text-brand-dark"
+              "pb-3 text-xs sm:text-sm font-black uppercase tracking-wider transition-all relative flex items-center gap-1.5",
+              activeTab === 'for_you' ? "text-purple-600 font-bold" : "text-gray-400 hover:text-gray-700"
             )}
           >
-            <Sparkles className={cn("h-4 w-4", activeTab === 'for_you' ? "text-brand-primary" : "text-gray-400")} />
-            <span>على ذوقك</span>
+            <Sparkles className={cn("h-4 w-4", activeTab === 'for_you' ? "text-purple-600 animate-pulse" : "text-gray-400")} />
+            <span>ترشيحات مخصصة لك 🎯</span>
+            {hasBehavior && (
+              <span className="h-2 w-2 rounded-full bg-purple-500 animate-ping inline-block" />
+            )}
             {activeTab === 'for_you' && (
-              <motion.div layoutId="goodDealsTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-primary" />
+              <motion.div layoutId="goodDealsTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-600" />
             )}
           </button>
         </div>
       </div>
       
       {/* Product Slider */}
-      <div data-live-clip className="store-wall relative">
+      <div className="relative group px-1 sm:px-2">
         {canScrollLeft && (
           <button 
             onClick={() => scroll('left')}
-            className="absolute left-3 top-[34%] z-30 grid h-12 w-12 place-items-center rounded-full bg-brand-dark text-white transition-colors duration-200 hover:bg-brand-primary"
+            className="absolute left-1 sm:-left-4 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 text-white shadow-[0_4px_20px_rgba(168,85,247,0.55)] border-2 border-white ring-2 ring-purple-500/40 hover:scale-115 active:scale-90 transition-all duration-300 cursor-pointer"
             title="السابق"
-            aria-label="السابق"
+            aria-label="Previous"
           >
             <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 text-white stroke-[3]" />
           </button>
@@ -245,10 +245,10 @@ export function PersonalizedDeals() {
         <div 
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="flex snap-x overflow-x-auto scroll-smooth no-scrollbar"
+          className="flex overflow-x-auto gap-3 sm:gap-4 pb-8 snap-x no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth"
         >
           {displayedProducts.map((product) => (
-            <div key={product.id} className="w-[46vw] shrink-0 snap-start sm:w-[230px] md:w-[290px]">
+            <div key={product.id} className="snap-start w-[170px] sm:w-[220px] md:w-[260px] lg:w-[280px] shrink-0">
               <ProductCard product={product} />
             </div>
           ))}
@@ -257,9 +257,9 @@ export function PersonalizedDeals() {
         {canScrollRight && (
           <button 
             onClick={() => scroll('right')}
-            className="absolute right-3 top-[34%] z-30 grid h-12 w-12 place-items-center rounded-full bg-brand-dark text-white transition-colors duration-200 hover:bg-brand-primary"
+            className="absolute right-1 sm:-right-4 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 text-white shadow-[0_4px_20px_rgba(168,85,247,0.55)] border-2 border-white ring-2 ring-purple-500/40 hover:scale-115 active:scale-90 transition-all duration-300 cursor-pointer"
             title="التالي"
-            aria-label="التالي"
+            aria-label="Next"
           >
             <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 text-white stroke-[3]" />
           </button>

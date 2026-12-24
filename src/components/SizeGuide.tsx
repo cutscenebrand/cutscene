@@ -66,7 +66,7 @@ export const SizeGuide = React.forwardRef<
               </div>
               <button 
                 onClick={() => setIsOpen(false)} 
-                className="group p-3 md:p-4 rounded-2xl bg-gray-100 hover:bg-brand-dark hover:text-white transition duration-500"
+                className="group p-3 md:p-4 rounded-2xl bg-gray-100 hover:bg-brand-dark hover:text-white transition-all duration-500"
               >
                 <X className="h-5 w-5 group-hover:rotate-90 transition-transform duration-500" />
               </button>
@@ -86,7 +86,7 @@ export const SizeGuide = React.forwardRef<
                     placeholder="175"
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
-                    className="w-full p-4 md:p-5 rounded-2xl bg-white border-none text-base font-bold shadow-sm focus:ring-4 focus:ring-blue-600/20 transition placeholder:text-gray-300"
+                    className="w-full p-4 md:p-5 rounded-2xl bg-white border-none text-base font-bold shadow-sm focus:ring-4 focus:ring-blue-600/20 transition-all placeholder:text-gray-300"
                   />
                 </div>
                 <div className="space-y-2 md:space-y-3">
@@ -96,14 +96,14 @@ export const SizeGuide = React.forwardRef<
                     placeholder="75"
                     value={weight}
                     onChange={(e) => setWeight(e.target.value)}
-                    className="w-full p-4 md:p-5 rounded-2xl bg-white border-none text-base font-bold shadow-sm focus:ring-4 focus:ring-blue-600/20 transition placeholder:text-gray-300"
+                    className="w-full p-4 md:p-5 rounded-2xl bg-white border-none text-base font-bold shadow-sm focus:ring-4 focus:ring-blue-600/20 transition-all placeholder:text-gray-300"
                   />
                 </div>
               </div>
               
               <button
                 onClick={calculateSize}
-                className="w-full py-4 md:py-5 rounded-2xl bg-brand-dark text-white text-[11px] font-black uppercase tracking-[0.3em] hover:bg-blue-600 hover:text-white transition duration-500 flex items-center justify-center gap-3 shadow-xl shadow-brand-dark/20 active:scale-95 group"
+                className="w-full py-4 md:py-5 rounded-2xl bg-brand-dark text-white text-[11px] font-black uppercase tracking-[0.3em] hover:bg-blue-600 hover:text-white transition-all duration-500 flex items-center justify-center gap-3 shadow-xl shadow-brand-dark/20 active:scale-95 group"
               >
                 <Calculator className="h-4 w-4 group-hover:scale-110 transition-transform" />
                 Analyze My Fit
@@ -140,7 +140,7 @@ export const SizeGuide = React.forwardRef<
                     key={s.size} 
                     whileHover={{ x: 10 }}
                     className={cn(
-                      "group grid grid-cols-3 gap-4 px-6 md:px-8 py-4 md:py-5 rounded-2xl text-xs font-bold transition duration-500 cursor-default border",
+                      "group grid grid-cols-3 gap-4 px-6 md:px-8 py-4 md:py-5 rounded-2xl text-xs font-bold transition-all duration-500 cursor-default border",
                       recommendedSize === s.size 
                         ? "bg-blue-600/10 border-blue-600/20 text-blue-600" 
                         : "bg-white border-gray-100 text-brand-dark hover:border-blue-600/30"
@@ -148,7 +148,7 @@ export const SizeGuide = React.forwardRef<
                   >
                     <div className="flex items-center gap-3">
                       <div className={cn(
-                        "w-1.5 h-1.5 rounded-full transition duration-500",
+                        "w-1.5 h-1.5 rounded-full transition-all duration-500",
                         recommendedSize === s.size ? "bg-blue-600 scale-150" : "bg-gray-200 group-hover:bg-blue-600/50"
                       )} />
                       <span className="font-black text-base md:text-lg italic">{s.size}</span>

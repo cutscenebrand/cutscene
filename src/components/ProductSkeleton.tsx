@@ -1,11 +1,13 @@
-/** An empty stage until the products arrive. */
 export function ProductSkeleton() {
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-brand-card" aria-hidden>
-      <div className="store-stage"><div className="store-wait" /></div>
-      <div className="space-y-4 px-3 pb-6 md:px-5">
-        <div className="h-5 w-3/4 rounded-md bg-brand-dark/10" />
-        <div className="h-6 w-1/3 rounded-md bg-brand-dark/10" />
+    <div className="flex flex-col overflow-hidden rounded-3xl bg-[#0a0a0a] border border-white/5 shadow-sm animate-pulse">
+      <div className="aspect-[4/5] w-full bg-[#111]"></div>
+      <div className="p-3 md:p-5 space-y-3">
+        <div className="h-5 w-3/4 rounded-md bg-white/10"></div>
+        <div className="flex items-center justify-between pt-2">
+          <div className="h-5 w-1/3 rounded-md bg-white/10"></div>
+          <div className="h-10 w-10 rounded-full bg-white/10"></div>
+        </div>
       </div>
     </div>
   );

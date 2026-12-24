@@ -313,7 +313,7 @@ export function SheetPreview({
             type="button"
             onClick={(e) => handleDownload(e, true)}
             disabled={isDownloading}
-            className="w-full py-2 px-3 rounded-xl bg-brand-primary text-[10px] sm:text-xs font-black text-white hover:bg-brand-light flex items-center justify-center gap-1.5 transition shadow-md active:scale-95 disabled:opacity-50 border border-brand-primary/20 shrink-0"
+            className="w-full py-2 px-3 rounded-xl bg-brand-primary text-[10px] sm:text-xs font-black text-white hover:bg-brand-light flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 disabled:opacity-50 border border-brand-primary/20 shrink-0"
           >
             {isDownloading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
@@ -327,7 +327,7 @@ export function SheetPreview({
             type="button"
             onClick={(e) => handleDownload(e, false)}
             disabled={isDownloading}
-            className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[10px] sm:text-xs font-black text-white flex items-center justify-center gap-1.5 transition shadow-md active:scale-95 disabled:opacity-50 border border-emerald-700/20 shrink-0"
+            className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[10px] sm:text-xs font-black text-white flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 disabled:opacity-50 border border-emerald-700/20 shrink-0"
           >
             {isDownloading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />

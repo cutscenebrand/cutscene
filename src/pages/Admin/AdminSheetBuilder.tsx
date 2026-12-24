@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Page, Tabs, btn } from "./ui";
 import { 
   Layers, 
   Upload, 
@@ -74,7 +73,7 @@ const PRESET_SHEETS: SheetPreset[] = [
   { id: "Square20", name: "مربع 20 × 20 سم", widthMm: 200, heightMm: 200, description: "شيت مربع متناسق" },
   { id: "Square30", name: "مربع 30 × 30 سم", widthMm: 300, heightMm: 300, description: "شيت مربع كبير 30×30 سم" },
   { id: "Poster5070", name: "شيت رول 50 × 70 سم", widthMm: 500, heightMm: 700, description: "شيت عملاق لرولات البلوتر" },
-  { id: "Custom", name: "مقاس من عندك", widthMm: 210, heightMm: 297, description: "تحديد الطول والعرض بالسنتيمتر بحرية تامة" },
+  { id: "Custom", name: "مقاس مخصص (Custom)", widthMm: 210, heightMm: 297, description: "تحديد الطول والعرض بالسنتيمتر بحرية تامة" },
 ];
 
 /**
@@ -326,7 +325,7 @@ export function AdminSheetBuilder() {
 
     if (newUploads.length > 0) {
       setUploadedImages((prev) => [...newUploads, ...prev]);
-      toast.success(`تم استخراج مقاسات وتفريغ ${newUploads.length} صورة بنجاح!`);
+      toast.success(`تم استخراج مقاسات وتفريغ ${newUploads.length} صورة بنجاح! 🎨`);
       setActiveTab("uploads");
     }
   };
@@ -358,7 +357,7 @@ export function AdminSheetBuilder() {
     toast.success(`تمت إضافة ${item.quantity} من "${item.title}" إلى الشيت`);
   };
 
-  // Pack All Uploaded Images with Contour Alpha Nesting & Exact 2mm Gap
+  // 🚀 Pack All Uploaded Images with Contour Alpha Nesting & Exact 2mm Gap
   const handlePackAllUploads = async () => {
     if (uploadedImages.length === 0) {
       toast.error("يرجى رفع صور أولاً ليتم تجميعها وترتيبها!");
@@ -366,7 +365,7 @@ export function AdminSheetBuilder() {
     }
 
     setIsProcessingPacking(true);
-    const toastId = toast.loading("بيترصوا", { id: "pack-contour" });
+    const toastId = toast.loading("جاري تجميع وتعشيق الاستيكرات حسب الحواف والكيرفات المفرغة...", { id: "pack-contour" });
 
     try {
       const itemsToPack: ContourStickerItem[] = [];
@@ -397,7 +396,7 @@ export function AdminSheetBuilder() {
 
         toast.dismiss(toastId);
         if (result.fitsCompletely) {
-          toast.success(`${result.placed.length} استيكر على الورقة`);
+          toast.success(`تم التعشيق المنحني لجميع الـ ${result.placed.length} استيكر بمسافة ${gapMm} مم (${(gapMm/10).toFixed(1)} سم) بنسبة استغلال ${result.densityPercentage}%! 🎯✨`);
         } else {
           const unplacedTotal = result.unplaced.reduce((acc, u) => acc + u.count, 0);
           toast.error(`امتلأ الشيت! تم وضع ${result.placed.length} استيكر، ولم يتسع لـ ${unplacedTotal} استيكر.`);
@@ -463,7 +462,7 @@ export function AdminSheetBuilder() {
     }
 
     setIsProcessingPacking(true);
-    const toastId = toast.loading("بيترصوا", { id: "autopack" });
+    const toastId = toast.loading("جاري تنفيذ التعشيق المنحني الذكي لكامل الشيت...", { id: "autopack" });
 
     try {
       let itemsToPack: ContourStickerItem[] = [];
@@ -505,7 +504,7 @@ export function AdminSheetBuilder() {
 
         toast.dismiss(toastId);
         if (result.fitsCompletely) {
-          toast.success(`${result.placed.length} استيكر على الورقة`);
+          toast.success(`تم التعشيق المنحني لجميع الـ ${result.placed.length} استيكر بمسافة ${gapMm} مم بنجاح! 🎯✨`);
         } else {
           const unplacedTotal = result.unplaced.reduce((acc, u) => acc + u.count, 0);
           toast.error(`الشيت اتملى! تم وضع ${result.placed.length} استيكر، ولم يتسع لـ ${unplacedTotal} استيكر.`);
@@ -546,7 +545,7 @@ export function AdminSheetBuilder() {
     }
 
     setIsProcessingPacking(true);
-    const toastId = toast.loading("الورقة بتتملي", { id: "fill-sheet" });
+    const toastId = toast.loading("جاري تكرار الاستيكرات وتعشيقها لملء كامل الشيت...", { id: "fill-sheet" });
 
     try {
       const pool = placedStickers.length > 0
@@ -595,7 +594,7 @@ export function AdminSheetBuilder() {
         const result = await packStickersWithContourNesting(instancesToPack, safeArea, gapMm, allowRotation, 1);
         setPlacedStickers(result.placed);
         toast.dismiss(toastId);
-        toast.success(`الورقة فيها ${result.placed.length} استيكر`);
+        toast.success(`تم ملء الشيت بالكامل بنجاح بـ ${result.placed.length} استيكر بتعشيق منحني (${result.densityPercentage}%)! 🚀🎉`);
       } else {
         const legacyItems: SelectedStickerItem[] = instancesToPack.map((p) => ({
           id: p.id,
@@ -613,7 +612,7 @@ export function AdminSheetBuilder() {
           }))
         );
         toast.dismiss(toastId);
-        toast.success(`الورقة فيها ${result.placed.length} استيكر`);
+        toast.success(`تم ملء الشيت بـ ${result.placed.length} استيكر!`);
       }
     } catch (err) {
       console.error(err);
@@ -752,7 +751,7 @@ export function AdminSheetBuilder() {
       return;
     }
 
-    const toastId = toast.loading("الملف بيتجهز", { id: "export-sheet" });
+    const toastId = toast.loading(`جاري تصدير شيت استيكر عالي الدقة (${exportDpi} DPI جاهز للطباعة والقص)...`, { id: "export-sheet" });
 
     try {
       const pxPerMm = exportDpi / 25.4;
@@ -855,7 +854,7 @@ export function AdminSheetBuilder() {
         URL.revokeObjectURL(downloadUrl);
 
         toast.dismiss(toastId);
-        toast.success("الملف نزل عندك");
+        toast.success(`تم تصدير وتحميل الشيت بجودة طباعة فائقة ${exportDpi} DPI (${targetWidthPx} × ${targetHeightPx} بكسل) بنجاح! 🖨️🎉`);
       }, "image/png");
     } catch (err) {
       console.error("Export error:", err);
@@ -874,28 +873,145 @@ export function AdminSheetBuilder() {
   const printPixelsH = Math.round(sheetHeightMm * (exportDpi / 25.4));
 
   return (
-    <div className="select-none" onMouseUp={handleCanvasMouseUp}>
-    <Page title="تجميع شيت استيكرات" note="ارفع الاستيكرات وهي بتترص لوحدها على ورقة الطباعة" actions={<><button onClick={() => handleExportPNG(true)} className={btn.main}><Download className="h-5 w-5" /> نزّل من غير خلفية</button><button onClick={() => handleExportPNG(false)} className={btn.soft}>نزّل بخلفية بيضا</button></>}>
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">{[["المقاس", `${(sheetWidthMm / 10).toFixed(1)} × ${(sheetHeightMm / 10).toFixed(1)} سم`], ["دقة الطباعة", `${printPixelsW} × ${printPixelsH}`], ["بين الاستيكرات", `${gapMm} مم`], ["المستغل من الورقة", `${utilizationPercentage}%`]].map(([name, value]) => <div key={name} className="rounded-2xl bg-brand-card px-4 py-3"><dt className="text-base font-medium">{name}</dt><dd className="mt-0.5 text-lg font-black tabular-nums md:text-xl"><bdi>{value}</bdi></dd></div>)}</dl>
+    <div className="space-y-6 select-none font-sans" onMouseUp={handleCanvasMouseUp}>
+      {/* Header */}
+      <div className="bg-white p-6 rounded-3xl border border-gray-200/80 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="p-3.5 bg-gradient-to-tr from-brand-primary to-blue-500 rounded-2xl text-white shadow-lg shadow-brand-primary/20">
+            <Scissors className="h-7 w-7" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-black text-brand-dark font-brand">
+                استوديو تجميع شيتات الاستيكر (Admin Sheet Studio)
+              </h1>
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 flex items-center gap-1">
+                <Sparkles className="h-3 w-3" />
+                <span>تعشيق منحني ذكي (Alpha Contour Nesting)</span>
+              </span>
+            </div>
+            <p className="text-sm text-gray-500 mt-1">
+              يتعرف تلقائياً على مقاسات وتفريغ الصور المرفوعة، ويعشق الكيرفات والزوايا المفرغة لملء المساحة بأعلى كفاءة مع مسافة فاصلة دقيقة 2 مم وتصدير 300 DPI.
+            </p>
+          </div>
+        </div>
+
+        {/* Quick Summary Badges & Export Buttons */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="bg-gray-50 border border-gray-200/80 px-3.5 py-2 rounded-2xl flex items-center gap-3 text-xs font-bold text-gray-700">
+            <div>
+              <span className="text-gray-400 block text-[10px]">المقاس الحالي</span>
+              <span className="text-brand-dark font-black">{(sheetWidthMm / 10).toFixed(1)} × {(sheetHeightMm / 10).toFixed(1)} سم</span>
+            </div>
+            <div className="h-6 w-px bg-gray-200"></div>
+            <div>
+              <span className="text-gray-400 block text-[10px]">دقة التصدير (300 DPI)</span>
+              <span className="text-blue-600 font-black">{printPixelsW} × {printPixelsH} px</span>
+            </div>
+            <div className="h-6 w-px bg-gray-200"></div>
+            <div>
+              <span className="text-gray-400 block text-[10px]">المسافة الفاصلة</span>
+              <span className="text-brand-primary font-black">{gapMm} مم ({gapMm/10} سم)</span>
+            </div>
+            <div className="h-6 w-px bg-gray-200"></div>
+            <div>
+              <span className="text-gray-400 block text-[10px]">استغلال المساحة</span>
+              <span className={`font-black ${utilizationPercentage >= 75 ? "text-emerald-600" : "text-amber-600"}`}>
+                %{utilizationPercentage}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => handleExportPNG(true)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-xs font-bold shadow-md hover:opacity-90 transition-all cursor-pointer active:scale-95"
+              title="تصدير شيت مفرغ بدون خلفية بجودة 300 DPI"
+            >
+              <Download className="h-4 w-4" />
+              <span>تصدير PNG شفاف (300 DPI) ⚡</span>
+            </button>
+
+            <button
+              onClick={() => handleExportPNG(false)}
+              className="flex items-center gap-2 px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 text-brand-dark rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 border border-gray-200"
+              title="تصدير شيت بخلفية بيضاء"
+            >
+              <ImageIcon className="h-4 w-4 text-gray-600" />
+              <span>PNG أبيض</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Main Workspace Layout (Sidebar + Interactive Canvas) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left Sidebar: Controls, Presets, Uploads, Products */}
         <div className="xl:col-span-4 space-y-4">
           {/* Navigation Tabs for Sidebar */}
-          <Tabs<typeof activeTab> at={activeTab} set={setActiveTab} tabs={[{ id: "uploads", label: "ارفع", count: uploadedImages.length }, { id: "store", label: "من المتجر" }, { id: "dimensions", label: "المقاس" }, { id: "layers", label: "على الورقة", count: placedStickers.length }]} />
+          <div className="bg-white p-1.5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center gap-1">
+            <button
+              onClick={() => setActiveTab("uploads")}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all relative ${
+                activeTab === "uploads"
+                  ? "bg-brand-primary text-white shadow-sm"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Upload className="h-3.5 w-3.5" />
+              <span>رفع وتعرف الصور</span>
+              {uploadedImages.length > 0 && (
+                <span className="bg-orange-500 text-white text-[10px] h-4 w-4 rounded-full flex items-center justify-center font-bold">
+                  {uploadedImages.length}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab("dimensions")}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all ${
+                activeTab === "dimensions"
+                  ? "bg-brand-primary text-white shadow-sm"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Sliders className="h-3.5 w-3.5" />
+              <span>أبعاد الشيت</span>
+            </button>
+            <button
+              onClick={() => setActiveTab("store")}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all ${
+                activeTab === "store"
+                  ? "bg-brand-primary text-white shadow-sm"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <FolderOpen className="h-3.5 w-3.5" />
+              <span>المتجر</span>
+            </button>
+            <button
+              onClick={() => setActiveTab("layers")}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all relative ${
+                activeTab === "layers"
+                  ? "bg-brand-primary text-white shadow-sm"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              <span>الشيت ({placedStickers.length})</span>
+            </button>
+          </div>
 
           {/* TAB 1: UPLOAD & AUTO RECOGNITION */}
           {activeTab === "uploads" && (
-            <div className="bg-white p-5 rounded-3xl border border-brand-card space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-black text-brand-dark flex items-center gap-2">
                     <Upload className="h-4 w-4 text-brand-primary" />
-                    <span>ارفع الاستيكرات</span>
+                    <span>رفع استيكرات وتعرف المقاسات تلقائياً:</span>
                   </h3>
-                  <p className="text-sm text-brand-dark/75 mt-0.5">
-                    المقاس بيتقري من كل صورة
+                  <p className="text-[11px] text-gray-500 mt-0.5">
+                    يتم قراءة المقاس الفعلي المحفوظ في كل صورة وتفريغ الحواف بدقة
                   </p>
                 </div>
                 {uploadedImages.length > 0 && (
@@ -903,7 +1019,7 @@ export function AdminSheetBuilder() {
                     onClick={() => {
                       if (window.confirm("مسح قائمة الصور المرفوعة؟")) setUploadedImages([]);
                     }}
-                    className="text-sm text-red-500 hover:underline font-bold"
+                    className="text-[11px] text-red-500 hover:underline font-bold"
                   >
                     مسح الكل
                   </button>
@@ -911,40 +1027,40 @@ export function AdminSheetBuilder() {
               </div>
 
               {/* Dimension Detection Mode Toggle */}
-              <div className="p-3 bg-brand-light rounded-2xl border border-brand-light space-y-2">
+              <div className="p-3 bg-blue-50/80 rounded-2xl border border-blue-200/80 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-brand-dark flex items-center gap-1">
-                    <Cpu className="h-3.5 w-3.5 text-ink-700" />
-                    <span>مقاس الاستيكر</span>
+                  <span className="text-xs font-bold text-blue-950 flex items-center gap-1">
+                    <Cpu className="h-3.5 w-3.5 text-blue-600" />
+                    <span>طريقة تحديد مقاس الصور المرفوعة:</span>
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     onClick={() => setDimensionDetectionMode("auto_dpi")}
-                    className={`py-1.5 px-2 rounded-xl text-sm font-bold transition-colors flex flex-col items-center justify-center text-center ${
+                    className={`py-1.5 px-2 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center text-center ${
                       dimensionDetectionMode === "auto_dpi"
-                        ? "bg-brand-primary text-white font-black"
-                        : "bg-white border border-brand-light text-brand-dark hover:bg-brand-light"
+                        ? "bg-blue-600 text-white shadow-sm font-black"
+                        : "bg-white border border-blue-200 text-blue-900 hover:bg-blue-100/50"
                     }`}
                   >
-                    <span>مقاس الصورة</span>
-                    <span className="text-sm opacity-80">من بيانات الصورة نفسها</span>
+                    <span>المقاس الحقيقي المحفوظ في الصورة ⭐</span>
+                    <span className="text-[9px] opacity-80">(Auto 300 DPI / Metadata)</span>
                   </button>
                   <button
                     onClick={() => setDimensionDetectionMode("custom")}
-                    className={`py-1.5 px-2 rounded-xl text-sm font-bold transition-colors flex flex-col items-center justify-center text-center ${
+                    className={`py-1.5 px-2 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center text-center ${
                       dimensionDetectionMode === "custom"
-                        ? "bg-brand-primary text-white font-black"
-                        : "bg-white border border-brand-light text-brand-dark hover:bg-brand-light"
+                        ? "bg-blue-600 text-white shadow-sm font-black"
+                        : "bg-white border border-blue-200 text-blue-900 hover:bg-blue-100/50"
                     }`}
                   >
                     <span>مقاس موحد لكل الصور</span>
-                    <span className="text-sm opacity-80">({customUploadWidthCm} سم)</span>
+                    <span className="text-[9px] opacity-80">({customUploadWidthCm} سم)</span>
                   </button>
                 </div>
                 {dimensionDetectionMode === "custom" && (
                   <div className="pt-1 flex items-center gap-2">
-                    <span className="text-sm text-brand-dark font-bold">العرض الموحد:</span>
+                    <span className="text-[11px] text-gray-700 font-bold">العرض الموحد:</span>
                     <input
                       type="number"
                       min="1"
@@ -952,9 +1068,9 @@ export function AdminSheetBuilder() {
                       step="0.5"
                       value={customUploadWidthCm}
                       onChange={(e) => setCustomUploadWidthCm(Math.max(1, Number(e.target.value)))}
-                      className="w-16 bg-white border border-brand-light rounded px-2 py-0.5 text-sm font-bold text-center"
+                      className="w-16 bg-white border border-blue-300 rounded px-2 py-0.5 text-xs font-bold text-center"
                     />
-                    <span className="text-sm text-brand-dark/75">سم (مع الحفاظ على نسبة الطول)</span>
+                    <span className="text-[11px] text-gray-600">سم (مع الحفاظ على نسبة الطول)</span>
                   </div>
                 )}
               </div>
@@ -964,10 +1080,10 @@ export function AdminSheetBuilder() {
                 <button
                   disabled={isProcessingPacking}
                   onClick={handlePackAllUploads}
-                  className="w-full py-3.5 px-4 bg-brand-primary hover:opacity-95 text-white rounded-2xl text-sm font-black flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-98 disabled:opacity-50"
+                  className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:opacity-95 text-white rounded-2xl text-xs font-black shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 disabled:opacity-50"
                 >
                   <Sparkles className="h-4 w-4 animate-spin-slow" />
-                  <span>حطهم كلهم على الورقة</span>
+                  <span>⚡ تجميع وتعشيق كل الصور المرفوعة (حسب الحواف والكيرفات)</span>
                 </button>
               )}
 
@@ -979,7 +1095,7 @@ export function AdminSheetBuilder() {
                   handleFileUpload(e);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-brand-card hover:border-brand-primary rounded-2xl p-6 text-center bg-brand-card hover:bg-brand-primary/5 transition-colors cursor-pointer group"
+                className="border-2 border-dashed border-gray-300 hover:border-brand-primary rounded-2xl p-6 text-center bg-gray-50/70 hover:bg-brand-primary/5 transition-all cursor-pointer group"
               >
                 <input
                   ref={fileInputRef}
@@ -989,13 +1105,13 @@ export function AdminSheetBuilder() {
                   className="hidden"
                   onChange={handleFileUpload}
                 />
-                <div className="h-12 w-12 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center mx-auto mb-2 transition-transform">
+                <div className="h-12 w-12 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
                   <Upload className="h-6 w-6" />
                 </div>
-                <p className="text-sm font-bold text-brand-dark mb-1">
+                <p className="text-xs font-bold text-brand-dark mb-1">
                   اضغط لاختيار الصور أو اسحبها وأفلتها هنا
                 </p>
-                <p className="text-sm text-brand-dark/75">
+                <p className="text-[10px] text-gray-500">
                   يدعم صور PNG مفرغة، JPG، SVG و WebP بأي مقاسات
                 </p>
               </div>
@@ -1003,7 +1119,7 @@ export function AdminSheetBuilder() {
               {/* Uploaded Images List with Detected Physical Sizes */}
               {uploadedImages.length > 0 && (
                 <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
-                  <div className="flex items-center justify-between text-sm font-bold text-brand-dark/75">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-gray-500">
                     <span>الصور المحفوظة بالمقاسات الفعلية ({uploadedImages.length})</span>
                     <span>العدد الإجمالي: {uploadedImages.reduce((acc, u) => acc + u.quantity, 0)}</span>
                   </div>
@@ -1011,37 +1127,37 @@ export function AdminSheetBuilder() {
                   {uploadedImages.map((item) => (
                     <div
                       key={item.id}
-                      className="p-3 bg-brand-card rounded-2xl border border-brand-card flex items-center gap-3 hover:bg-brand-card transition-colors"
+                      className="p-3 bg-gray-50 rounded-2xl border border-gray-200 flex items-center gap-3 hover:bg-gray-100/80 transition-all"
                     >
-                      <div className="h-14 w-14 rounded-xl bg-white border border-brand-card p-1 flex items-center justify-center flex-shrink-0 overflow-hidden relative">
-                        <img referrerPolicy="no-referrer"
+                      <div className="h-14 w-14 rounded-xl bg-white border border-gray-200 p-1 flex items-center justify-center flex-shrink-0 overflow-hidden relative">
+                        <img
                           src={item.imageUrl}
                           alt={item.title}
                           className="max-h-full max-w-full object-contain"
                         />
                         {item.hasAlpha && (
-                          <span className="absolute bottom-0.5 right-0.5 bg-brand-primary text-white text-sm font-bold px-1 rounded">
+                          <span className="absolute bottom-0.5 right-0.5 bg-emerald-600 text-white text-[8px] font-bold px-1 rounded">
                             مفرغة
                           </span>
                         )}
                       </div>
 
                       <div className="flex-1 min-w-0 space-y-1">
-                        <p className="text-sm font-bold text-brand-dark truncate">{item.title}</p>
+                        <p className="text-xs font-bold text-brand-dark truncate">{item.title}</p>
                         
                         {/* Detected DPI / Pixel Badge */}
-                        <div className="flex items-center gap-1.5 text-sm text-brand-dark/75">
-                          <span className="bg-brand-card px-1.5 py-0.2 rounded">
+                        <div className="flex items-center gap-1.5 text-[10px] text-gray-500">
+                          <span className="bg-gray-200/80 px-1.5 py-0.2 rounded font-mono">
                             {item.pixelWidth}×{item.pixelHeight}px
                           </span>
-                          <span className="bg-brand-light text-ink-700 px-1.5 py-0.2 rounded font-bold">
+                          <span className="bg-blue-100 text-blue-700 px-1.5 py-0.2 rounded font-bold">
                             {item.detectedDpi} DPI
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 text-sm">
+                        <div className="flex items-center gap-2 text-[11px]">
                           {/* Dimensions in cm */}
-                          <div className="flex items-center gap-1 bg-white border border-brand-card px-1.5 py-0.5 rounded-lg">
+                          <div className="flex items-center gap-1 bg-white border border-gray-200 px-1.5 py-0.5 rounded-lg">
                             <input
                               type="number"
                               min="0.5"
@@ -1054,9 +1170,9 @@ export function AdminSheetBuilder() {
                                   prev.map((u) => (u.id === item.id ? { ...u, widthCm: newW } : u))
                                 );
                               }}
-                              className="w-12 text-center font-bold text-sm outline-none"
+                              className="w-12 text-center font-bold text-[11px] outline-none"
                             />
-                            <span className="text-brand-dark/75 font-bold">×</span>
+                            <span className="text-gray-400 font-bold">×</span>
                             <input
                               type="number"
                               min="0.5"
@@ -1069,13 +1185,13 @@ export function AdminSheetBuilder() {
                                   prev.map((u) => (u.id === item.id ? { ...u, heightCm: newH } : u))
                                 );
                               }}
-                              className="w-12 text-center font-bold text-sm outline-none"
+                              className="w-12 text-center font-bold text-[11px] outline-none"
                             />
-                            <span className="text-sm text-brand-dark/75 font-black">سم</span>
+                            <span className="text-[10px] text-gray-600 font-black">سم</span>
                           </div>
 
                           {/* Quantity */}
-                          <div className="flex items-center gap-1 bg-white border border-brand-card rounded-lg p-0.5 mr-auto">
+                          <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-0.5 mr-auto">
                             <button
                               onClick={() => {
                                 setUploadedImages((prev) =>
@@ -1084,18 +1200,18 @@ export function AdminSheetBuilder() {
                                   )
                                 );
                               }}
-                              className="h-5 w-5 flex items-center justify-center text-brand-dark/75 hover:bg-brand-card rounded"
+                              className="h-5 w-5 flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded"
                             >
                               -
                             </button>
-                            <span className="text-sm font-bold px-1.5">{item.quantity}</span>
+                            <span className="text-[11px] font-bold px-1.5">{item.quantity}</span>
                             <button
                               onClick={() => {
                                 setUploadedImages((prev) =>
                                   prev.map((u) => (u.id === item.id ? { ...u, quantity: u.quantity + 1 } : u))
                                 );
                               }}
-                              className="h-5 w-5 flex items-center justify-center text-brand-dark/75 hover:bg-brand-card rounded"
+                              className="h-5 w-5 flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded"
                             >
                               +
                             </button>
@@ -1106,7 +1222,7 @@ export function AdminSheetBuilder() {
                       <div className="flex flex-col gap-1">
                         <button
                           onClick={() => handleAddUploadedToSheet(item)}
-                          className="p-2 bg-brand-primary text-white rounded-xl hover:bg-brand-primary/90 transition-colors text-sm font-bold flex items-center gap-1"
+                          className="p-2 bg-brand-primary text-white rounded-xl hover:bg-brand-primary/90 transition-all text-xs font-bold flex items-center gap-1 shadow-sm"
                           title="إضافة إلى الشيت"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -1114,7 +1230,7 @@ export function AdminSheetBuilder() {
                         </button>
                         <button
                           onClick={() => setUploadedImages((prev) => prev.filter((u) => u.id !== item.id))}
-                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors self-center"
+                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-all self-center"
                           title="حذف"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -1129,7 +1245,7 @@ export function AdminSheetBuilder() {
 
           {/* TAB 2: DIMENSIONS & SHEET SETUP */}
           {activeTab === "dimensions" && (
-            <div className="bg-white p-5 rounded-3xl border border-brand-card space-y-5">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-5">
               <div>
                 <h3 className="text-sm font-black text-brand-dark flex items-center gap-2 mb-3">
                   <Square className="h-4 w-4 text-brand-primary" />
@@ -1142,49 +1258,49 @@ export function AdminSheetBuilder() {
                     <button
                       key={preset.id}
                       onClick={() => handleSelectPreset(preset.id)}
-                      className={`p-2.5 rounded-xl border text-right transition-colors flex flex-col gap-0.5 cursor-pointer ${
+                      className={`p-2.5 rounded-xl border text-right transition-all flex flex-col gap-0.5 cursor-pointer ${
                         selectedPreset === preset.id
                           ? "border-brand-primary bg-brand-primary/5 text-brand-primary ring-2 ring-brand-primary/20 font-black"
-                          : "border-brand-card hover:border-brand-card text-brand-dark bg-white"
+                          : "border-gray-200 hover:border-gray-300 text-gray-700 bg-white"
                       }`}
                     >
-                      <span className="font-bold text-sm">{preset.name}</span>
-                      <span className="text-sm text-brand-dark/75 line-clamp-1">{preset.description}</span>
+                      <span className="font-bold text-xs">{preset.name}</span>
+                      <span className="text-[10px] text-gray-500 line-clamp-1">{preset.description}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
               {/* Custom Width & Height Inputs (in cm) */}
-              <div className="p-4 bg-brand-card rounded-2xl border border-brand-card space-y-3">
+              <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-brand-dark">أبعاد الشيت (اكتب أي مقاس تريده بالسنتيمتر):</span>
-                  <div className="flex items-center gap-1 bg-white border border-brand-card rounded-lg p-0.5">
+                  <span className="text-xs font-bold text-brand-dark">أبعاد الشيت (اكتب أي مقاس تريده بالسنتيمتر):</span>
+                  <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-0.5">
                     <button
                       onClick={() => toggleOrientation("portrait")}
-                      className={`px-2.5 py-1 rounded text-sm font-bold transition-colors ${
-                        orientation === "portrait" ? "bg-brand-primary text-white" : "text-brand-dark/75 hover:text-brand-dark"
+                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
+                        orientation === "portrait" ? "bg-brand-primary text-white shadow-sm" : "text-gray-600 hover:text-gray-900"
                       }`}
                     >
-                      بالطول
+                      رأسي (Portrait)
                     </button>
                     <button
                       onClick={() => toggleOrientation("landscape")}
-                      className={`px-2.5 py-1 rounded text-sm font-bold transition-colors ${
-                        orientation === "landscape" ? "bg-brand-primary text-white" : "text-brand-dark/75 hover:text-brand-dark"
+                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
+                        orientation === "landscape" ? "bg-brand-primary text-white shadow-sm" : "text-gray-600 hover:text-gray-900"
                       }`}
                     >
-                      بالعرض
+                      أفقي (Landscape)
                     </button>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-bold text-brand-dark mb-1">
-                      العرض
+                    <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                      العرض (Width):
                     </label>
-                    <div className="flex items-center rounded-xl border border-brand-card bg-white overflow-hidden focus-within:ring-2 focus-within:ring-brand-primary/20 focus-within:border-brand-primary">
+                    <div className="flex items-center rounded-xl border border-gray-300 bg-white overflow-hidden focus-within:ring-2 focus-within:ring-brand-primary/20 focus-within:border-brand-primary">
                       <input
                         type="number"
                         min="1"
@@ -1194,19 +1310,19 @@ export function AdminSheetBuilder() {
                         placeholder="21"
                         value={widthCmInput}
                         onChange={(e) => handleWidthChange(e.target.value)}
-                        className="w-full px-3 py-2 text-sm font-black text-brand-dark bg-transparent outline-none"
+                        className="w-full px-3 py-2 text-sm font-black text-gray-900 bg-transparent outline-none"
                       />
-                      <span className="px-3 py-2 bg-brand-card text-sm text-brand-dark/75 font-bold border-r border-brand-card select-none">
+                      <span className="px-3 py-2 bg-gray-100 text-xs text-gray-600 font-bold border-r border-gray-200 select-none">
                         سم
                       </span>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-brand-dark mb-1">
-                      الطول
+                    <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                      الارتفاع (Height):
                     </label>
-                    <div className="flex items-center rounded-xl border border-brand-card bg-white overflow-hidden focus-within:ring-2 focus-within:ring-brand-primary/20 focus-within:border-brand-primary">
+                    <div className="flex items-center rounded-xl border border-gray-300 bg-white overflow-hidden focus-within:ring-2 focus-within:ring-brand-primary/20 focus-within:border-brand-primary">
                       <input
                         type="number"
                         min="1"
@@ -1216,9 +1332,9 @@ export function AdminSheetBuilder() {
                         placeholder="29.7"
                         value={heightCmInput}
                         onChange={(e) => handleHeightChange(e.target.value)}
-                        className="w-full px-3 py-2 text-sm font-black text-brand-dark bg-transparent outline-none"
+                        className="w-full px-3 py-2 text-sm font-black text-gray-900 bg-transparent outline-none"
                       />
-                      <span className="px-3 py-2 bg-brand-card text-sm text-brand-dark/75 font-bold border-r border-brand-card select-none">
+                      <span className="px-3 py-2 bg-gray-100 text-xs text-gray-600 font-bold border-r border-gray-200 select-none">
                         سم
                       </span>
                     </div>
@@ -1229,47 +1345,47 @@ export function AdminSheetBuilder() {
               {/* Margins, Gaps & Contour Settings */}
               <div className="space-y-4 pt-1">
                 {/* ALGORITHM NESTING MODE */}
-                <div className="p-3.5 rounded-2xl bg-brand-light border border-brand-light space-y-2">
+                <div className="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-brand-dark flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-ink-700" />
-                      <span>طريقة الرص</span>
+                    <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                      <span>خوارزمية الترتيب والتعشيق:</span>
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => setPackingMode("contour")}
-                      className={`p-2 rounded-xl text-sm font-bold transition-colors flex flex-col text-right ${
+                      className={`p-2 rounded-xl text-xs font-bold transition-all flex flex-col text-right ${
                         packingMode === "contour"
-                          ? "bg-brand-primary text-white font-black"
-                          : "bg-white border border-brand-light text-brand-dark hover:bg-brand-light"
+                          ? "bg-indigo-600 text-white shadow-sm font-black"
+                          : "bg-white border border-indigo-200 text-indigo-900 hover:bg-indigo-100/50"
                       }`}
                     >
-                      <span>حسب شكل الاستيكر</span>
-                      <span className="text-sm opacity-80">يدخل في الزوايا والكيرفات المفرغة</span>
+                      <span>تعشيق منحني حسب تفريغ الصورة ⭐</span>
+                      <span className="text-[10px] opacity-80">يدخل في الزوايا والكيرفات المفرغة</span>
                     </button>
                     <button
                       onClick={() => setPackingMode("bounding_box")}
-                      className={`p-2 rounded-xl text-sm font-bold transition-colors flex flex-col text-right ${
+                      className={`p-2 rounded-xl text-xs font-bold transition-all flex flex-col text-right ${
                         packingMode === "bounding_box"
-                          ? "bg-brand-primary text-white font-black"
-                          : "bg-white border border-brand-light text-brand-dark hover:bg-brand-light"
+                          ? "bg-indigo-600 text-white shadow-sm font-black"
+                          : "bg-white border border-indigo-200 text-indigo-900 hover:bg-indigo-100/50"
                       }`}
                     >
                       <span>ترتيب مستطيلات قياسي</span>
-                      <span className="text-sm opacity-80">يعامل الصورة كمستطيل كامل</span>
+                      <span className="text-[10px] opacity-80">يعامل الصورة كمستطيل كامل</span>
                     </button>
                   </div>
                 </div>
 
                 {/* EXACT GAP SETTING (2mm = 0.2cm default) */}
-                <div className="p-3.5 rounded-2xl bg-brand-light border border-brand-light space-y-2.5">
+                <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-bold text-brand-dark flex items-center gap-1.5">
-                      <Scissors className="h-3.5 w-3.5 text-ink-700" />
-                      <span>المسافة بين الاستيكرات</span>
+                    <label className="text-xs font-bold text-blue-950 flex items-center gap-1.5">
+                      <Scissors className="h-3.5 w-3.5 text-blue-600" />
+                      <span>المسافة الفاصلة بين حواف الاستيكرات (Gap):</span>
                     </label>
-                    <span className="text-sm font-black text-ink-700 bg-white px-2 py-0.5 rounded-md border border-brand-light">
+                    <span className="text-xs font-black text-blue-600 bg-white px-2 py-0.5 rounded-md border border-blue-200">
                       {gapMm} مم = {(gapMm / 10).toFixed(1)} سم
                     </span>
                   </div>
@@ -1278,16 +1394,16 @@ export function AdminSheetBuilder() {
                     {[
                       { label: "0 مم", val: 0 },
                       { label: "1 مم", val: 1 },
-                      { label: "2 مم (0.2 سم) ", val: 2 },
+                      { label: "2 مم (0.2 سم) ⭐", val: 2 },
                       { label: "3 مم", val: 3 },
                     ].map((g) => (
                       <button
                         key={g.val}
                         onClick={() => setGapMm(g.val)}
-                        className={`py-1.5 px-2 rounded-lg text-sm font-bold transition-colors ${
+                        className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all ${
                           gapMm === g.val
-                            ? "bg-brand-primary text-white"
-                            : "bg-white border border-brand-light text-brand-dark hover:bg-brand-light"
+                            ? "bg-blue-600 text-white shadow-sm"
+                            : "bg-white border border-blue-200 text-blue-900 hover:bg-blue-100/50"
                         }`}
                       >
                         {g.label}
@@ -1296,7 +1412,7 @@ export function AdminSheetBuilder() {
                   </div>
 
                   <div className="flex items-center gap-2 pt-1">
-                    <span className="text-sm text-brand-dark/75">أو تخصيص دقيق بالملي:</span>
+                    <span className="text-[11px] text-gray-600">أو تخصيص دقيق بالملي:</span>
                     <input
                       type="number"
                       min="0"
@@ -1304,21 +1420,21 @@ export function AdminSheetBuilder() {
                       step="0.5"
                       value={gapMm}
                       onChange={(e) => setGapMm(Math.max(0, Number(e.target.value)))}
-                      className="w-20 bg-white border border-brand-light rounded-lg px-2 py-1 text-sm font-bold text-center outline-none"
+                      className="w-20 bg-white border border-blue-300 rounded-lg px-2 py-1 text-xs font-bold text-center outline-none"
                     />
-                    <span className="text-sm text-brand-dark/75">مم</span>
+                    <span className="text-[11px] text-gray-500">مم</span>
                   </div>
                 </div>
 
                 {/* Margins */}
                 <div>
-                  <label className="block text-sm font-bold text-brand-dark mb-1">
-                    المسافة من حرف الورقة
+                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                    الهامش من حواف الشيت الخارجية (Margin):
                   </label>
                   <select
                     value={marginMm}
                     onChange={(e) => setMarginMm(Number(e.target.value))}
-                    className="w-full bg-brand-card border border-brand-card rounded-xl px-3 py-2 text-sm font-bold text-brand-dark outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold text-gray-800 outline-none"
                   >
                     <option value={0}>0 مم (بدون هوامش)</option>
                     <option value={2}>2 مم (هامش ضيق)</option>
@@ -1329,80 +1445,80 @@ export function AdminSheetBuilder() {
                 </div>
 
                 {/* 90 Rotation Option */}
-                <div className="flex items-center justify-between p-3 rounded-xl bg-brand-card border border-brand-card">
-                  <label htmlFor="allowRotation" className="text-sm font-bold text-brand-dark cursor-pointer flex flex-col">
-                    <span>لف الاستيكر لو ده هيوفر مكان</span>
-                    <span className="text-sm text-brand-dark/75 font-normal">يسمح بتدوير الاستيكر لملء الانحناءات والفراغات بأعلى كثافة</span>
+                <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-200">
+                  <label htmlFor="allowRotation" className="text-xs font-bold text-gray-800 cursor-pointer flex flex-col">
+                    <span>تدوير ذكي 90° أثناء التعشيق والترتيب</span>
+                    <span className="text-[10px] text-gray-500 font-normal">يسمح بتدوير الاستيكر لملء الانحناءات والفراغات بأعلى كثافة</span>
                   </label>
                   <input
                     type="checkbox"
                     id="allowRotation"
                     checked={allowRotation}
                     onChange={(e) => setAllowRotation(e.target.checked)}
-                    className="h-5 w-5 rounded border-brand-card text-brand-primary focus:ring-brand-primary cursor-pointer"
+                    className="h-5 w-5 rounded border-gray-300 text-brand-primary focus:ring-brand-primary cursor-pointer"
                   />
                 </div>
 
                 {/* DPI Setting */}
-                <div className="p-3 rounded-xl bg-brand-card border border-brand-card flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between">
                   <div>
-                    <span className="text-sm font-bold text-brand-dark block">دقة الطباعة</span>
-                    <span className="text-sm text-brand-dark/75">300 هي المعتمدة عند المطابع</span>
+                    <span className="text-xs font-bold text-gray-800 block">دقة الطباعة والتصدير (Print DPI):</span>
+                    <span className="text-[10px] text-gray-500">300 DPI هي الدقة المعتمدة للمطابع والقص</span>
                   </div>
-                  <div className="flex items-center gap-1 bg-white border border-brand-card p-0.5 rounded-lg">
+                  <div className="flex items-center gap-1 bg-white border border-gray-200 p-0.5 rounded-lg">
                     <button
                       onClick={() => setExportDpi(300)}
-                      className={`px-2.5 py-1 rounded text-sm font-bold transition-colors ${
-                        exportDpi === 300 ? "bg-brand-primary text-white" : "text-brand-dark/75"
+                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
+                        exportDpi === 300 ? "bg-brand-primary text-white shadow-sm" : "text-gray-600"
                       }`}
                     >
-                      300 DPI 
+                      300 DPI ⭐
                     </button>
                     <button
                       onClick={() => setExportDpi(600)}
-                      className={`px-2.5 py-1 rounded text-sm font-bold transition-colors ${
-                        exportDpi === 600 ? "bg-brand-primary text-white" : "text-brand-dark/75"
+                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
+                        exportDpi === 600 ? "bg-brand-primary text-white shadow-sm" : "text-gray-600"
                       }`}
                     >
-                      600 DPI
+                      600 DPI (Ultra)
                     </button>
                   </div>
                 </div>
               </div>
 
               {/* Canvas Background & View Style */}
-              <div className="pt-2 border-t border-brand-card space-y-2">
-                <span className="text-sm font-bold text-brand-dark block">شكل الخلفية هنا</span>
+              <div className="pt-2 border-t border-gray-100 space-y-2">
+                <span className="text-xs font-bold text-gray-700 block">شكل خلفية مساحة العمل (Canvas Preview):</span>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     onClick={() => setCanvasBg("transparent")}
-                    className={`py-2 px-2.5 rounded-xl border text-sm font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                    className={`py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
                       canvasBg === "transparent"
                         ? "border-brand-primary bg-brand-primary/10 text-brand-primary font-black"
-                        : "border-brand-card bg-brand-card text-brand-dark/75 hover:bg-brand-card"
+                        : "border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100"
                     }`}
                   >
-                    <span>شفاف</span>
+                    <span>🏁 شفاف (Grid)</span>
                   </button>
                   <button
                     onClick={() => setCanvasBg("white")}
-                    className={`py-2 px-2.5 rounded-xl border text-sm font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                    className={`py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
                       canvasBg === "white"
                         ? "border-brand-primary bg-brand-primary/10 text-brand-primary font-black"
-                        : "border-brand-card bg-brand-card text-brand-dark/75 hover:bg-brand-card"
+                        : "border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100"
                     }`}
                   >
-                    <span>أبيض ناصع</span>
+                    <span>⬜ أبيض ناصع</span>
                   </button>
                   <button
                     onClick={() => setCanvasBg("dark")}
-                    className={`py-2 px-2.5 rounded-xl border text-sm font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                    className={`py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
                       canvasBg === "dark"
                         ? "border-brand-primary bg-brand-primary/10 text-brand-primary font-black"
-                        : "border-brand-card bg-brand-card text-brand-dark/75 hover:bg-brand-card"
+                        : "border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100"
                     }`}
                   >
-                    <span>داكن متباين</span>
+                    <span>⬛ داكن متباين</span>
                   </button>
                 </div>
               </div>
@@ -1411,24 +1527,24 @@ export function AdminSheetBuilder() {
 
           {/* TAB 3: STORE PRODUCTS */}
           {activeTab === "store" && (
-            <div className="bg-white p-5 rounded-3xl border border-brand-card space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black text-brand-dark flex items-center gap-2">
                   <FolderOpen className="h-4 w-4 text-brand-primary" />
                   <span>استيكرات المتجر:</span>
                 </h3>
-                <span className="text-sm text-brand-dark/75 font-bold">{storeProducts.length} استيكر</span>
+                <span className="text-[11px] text-gray-500 font-bold">{storeProducts.length} استيكر</span>
               </div>
 
               {/* Search */}
               <div className="relative">
-                <Search className="absolute right-3 top-2.5 h-4 w-4 text-brand-dark/75" />
+                <Search className="absolute right-3 top-2.5 h-4 w-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="ابحث عن استيكر بالاسم..."
                   value={storeSearch}
                   onChange={(e) => setStoreSearch(e.target.value)}
-                  className="w-full bg-brand-card border border-brand-card rounded-xl pr-9 pl-3 py-2 text-sm font-bold text-brand-dark outline-none focus:ring-2 focus:ring-brand-primary/20"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl pr-9 pl-3 py-2 text-xs font-bold text-gray-800 outline-none focus:ring-2 focus:ring-brand-primary/20"
                 />
               </div>
 
@@ -1440,10 +1556,10 @@ export function AdminSheetBuilder() {
                   .map((prod) => (
                     <div
                       key={prod.id}
-                      className="p-2.5 bg-brand-card rounded-2xl border border-brand-card flex items-center gap-3 hover:bg-brand-card transition-colors"
+                      className="p-2.5 bg-gray-50 rounded-2xl border border-gray-200 flex items-center gap-3 hover:bg-gray-100 transition-all"
                     >
-                      <div className="h-12 w-12 rounded-xl bg-white border border-brand-card p-1 flex items-center justify-center flex-shrink-0">
-                        <img referrerPolicy="no-referrer"
+                      <div className="h-12 w-12 rounded-xl bg-white border border-gray-200 p-1 flex items-center justify-center flex-shrink-0">
+                        <img
                           src={getImageUrl(prod.images?.main)}
                           alt={prod.title}
                           className="max-h-full max-w-full object-contain"
@@ -1451,15 +1567,15 @@ export function AdminSheetBuilder() {
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-brand-dark truncate">{prod.title}</p>
-                        <p className="text-sm text-brand-dark/75 font-bold">
+                        <p className="text-xs font-bold text-brand-dark truncate">{prod.title}</p>
+                        <p className="text-[10px] text-gray-500 font-bold">
                           {prod.stickerSize?.widthCm || 5} × {prod.stickerSize?.heightCm || 5} سم
                         </p>
                       </div>
 
                       <button
                         onClick={() => handleAddStoreProduct(prod)}
-                        className="px-3 py-1.5 bg-brand-primary text-white rounded-xl hover:bg-brand-primary/90 text-sm font-bold flex items-center gap-1"
+                        className="px-3 py-1.5 bg-brand-primary text-white rounded-xl hover:bg-brand-primary/90 text-xs font-bold flex items-center gap-1 shadow-sm"
                       >
                         <Plus className="h-3 w-3" />
                         <span>إضافة</span>
@@ -1472,21 +1588,21 @@ export function AdminSheetBuilder() {
 
           {/* TAB 4: LAYERS / PLACED STICKERS */}
           {activeTab === "layers" && (
-            <div className="bg-white p-5 rounded-3xl border border-brand-card space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-200/80 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black text-brand-dark flex items-center gap-2">
                   <Layers className="h-4 w-4 text-brand-primary" />
                   <span>الاستيكرات الموضوعة بالشيت ({placedStickers.length}):</span>
                 </h3>
                 {placedStickers.length > 0 && (
-                  <button onClick={handleClearAll} className="text-sm text-red-500 font-bold hover:underline">
+                  <button onClick={handleClearAll} className="text-[11px] text-red-500 font-bold hover:underline">
                     تفريغ الشيت
                   </button>
                 )}
               </div>
 
               {placedStickers.length === 0 ? (
-                <div className="text-center py-10 text-brand-dark/75 text-sm">
+                <div className="text-center py-10 text-gray-400 text-xs">
                   لا توجد استيكرات في الشيت حتى الآن.
                 </div>
               ) : (
@@ -1497,23 +1613,23 @@ export function AdminSheetBuilder() {
                       <div
                         key={sticker.instanceId}
                         onClick={() => setSelectedInstanceId(sticker.instanceId)}
-                        className={`p-2.5 rounded-2xl border flex items-center gap-3 transition-colors cursor-pointer ${
+                        className={`p-2.5 rounded-2xl border flex items-center gap-3 transition-all cursor-pointer ${
                           isSelected
                             ? "border-brand-primary bg-brand-primary/5 ring-1 ring-brand-primary/30"
-                            : "border-brand-card bg-brand-card hover:bg-brand-card"
+                            : "border-gray-200 bg-gray-50 hover:bg-gray-100"
                         }`}
                       >
-                        <span className="text-sm font-black text-brand-dark/75 w-4 text-center">{idx + 1}</span>
-                        <div className="h-10 w-10 rounded-lg bg-white border border-brand-card p-0.5 flex items-center justify-center flex-shrink-0">
-                          <img referrerPolicy="no-referrer"
+                        <span className="text-[10px] font-black text-gray-400 w-4 text-center">{idx + 1}</span>
+                        <div className="h-10 w-10 rounded-lg bg-white border border-gray-200 p-0.5 flex items-center justify-center flex-shrink-0">
+                          <img
                             src={getImageUrl(sticker.imageUrl)}
                             alt={sticker.title}
                             className="max-h-full max-w-full object-contain"
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-brand-dark truncate">{sticker.title}</p>
-                          <p className="text-sm text-brand-dark/75 font-bold">
+                          <p className="text-xs font-bold text-brand-dark truncate">{sticker.title}</p>
+                          <p className="text-[10px] text-gray-500 font-bold">
                             {(sticker.widthMm / 10).toFixed(1)} × {(sticker.heightMm / 10).toFixed(1)} سم
                             {sticker.rotated && " (مدور 90°)"}
                           </p>
@@ -1523,7 +1639,7 @@ export function AdminSheetBuilder() {
                             e.stopPropagation();
                             setPlacedStickers((prev) => prev.filter((s) => s.instanceId !== sticker.instanceId));
                           }}
-                          className="p-1.5 text-brand-dark/75 hover:text-red-500 rounded-lg"
+                          className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -1539,42 +1655,42 @@ export function AdminSheetBuilder() {
         {/* Right Section: Toolbar & Visual Sticker Sheet Canvas */}
         <div className="xl:col-span-8 space-y-4">
           {/* Main Action Bar */}
-          <div className="bg-white p-3.5 rounded-3xl border border-brand-card flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white p-3.5 rounded-3xl border border-gray-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
             {/* Auto Actions (Packing, Fill, Clear) */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 disabled={isProcessingPacking}
                 onClick={handleAutoPack}
-                className="flex items-center gap-2 px-4 py-2.5 bg-brand-primary text-white rounded-xl text-sm font-black hover:opacity-95 transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
-                title="رص الاستيكرات حسب شكلها"
+                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl text-xs font-black shadow-md shadow-blue-500/20 hover:opacity-95 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                title="تعشيق وترتيب كل الاستيكرات حسب الانحناءات والتفريغ بأعلى استغلال للمساحة"
               >
                 <Sparkles className="h-4 w-4 animate-spin-slow" />
-                <span>رصّهم لوحدك</span>
+                <span>تعشيق منحني ذكي (Auto Contour Pack) ⚡</span>
               </button>
 
               <button
                 disabled={isProcessingPacking}
                 onClick={handleFillSheetCompletely}
-                className="flex items-center gap-2 px-3.5 py-2.5 bg-brand-primary hover:bg-brand-primary text-white rounded-xl text-sm font-black transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
+                className="flex items-center gap-2 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md shadow-emerald-600/20 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                 title="تكرار الاستيكرات حتى امتلاء كامل مساحة الشيت"
               >
                 <RefreshCw className="h-4 w-4" />
-                <span>املا الورقة</span>
+                <span>ملء الشيت بالكامل (Tile Fill)</span>
               </button>
 
-              <div className="h-6 w-px bg-brand-card hidden sm:block"></div>
+              <div className="h-6 w-px bg-gray-200 hidden sm:block"></div>
 
               {/* Scaling All */}
               <button
                 onClick={() => handleScaleAll(1.1)}
-                className="px-2.5 py-2 bg-brand-card hover:bg-brand-card text-brand-dark rounded-xl text-sm font-bold transition-colors"
+                className="px-2.5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-all"
                 title="تكبير جميع الاستيكرات 10%"
               >
                 +10% تكبير
               </button>
               <button
                 onClick={() => handleScaleAll(0.9)}
-                className="px-2.5 py-2 bg-brand-card hover:bg-brand-card text-brand-dark rounded-xl text-sm font-bold transition-colors"
+                className="px-2.5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-all"
                 title="تصغير جميع الاستيكرات 10%"
               >
                 -10% تصغير
@@ -1582,7 +1698,7 @@ export function AdminSheetBuilder() {
 
               <button
                 onClick={handleClearAll}
-                className="p-2 text-brand-dark/75 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
+                className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
                 title="تفريغ الشيت"
               >
                 <Trash2 className="h-4 w-4" />
@@ -1591,27 +1707,27 @@ export function AdminSheetBuilder() {
 
             {/* Canvas Zoom & View Controls */}
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 bg-brand-card rounded-xl p-1">
+              <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
                 <button
                   onClick={() => setZoomLevel((z) => Math.max(0.4, Number((z - 0.1).toFixed(1))))}
-                  className="p-1 hover:bg-white rounded text-brand-dark/75"
+                  className="p-1 hover:bg-white rounded text-gray-600"
                   title="تصغير المعاينة"
                 >
                   <ZoomOut className="h-3.5 w-3.5" />
                 </button>
-                <span className="text-sm font-black px-1 text-brand-dark">
+                <span className="text-[11px] font-black px-1 text-gray-700">
                   {Math.round(zoomLevel * 100)}%
                 </span>
                 <button
                   onClick={() => setZoomLevel((z) => Math.min(2.5, Number((z + 0.1).toFixed(1))))}
-                  className="p-1 hover:bg-white rounded text-brand-dark/75"
+                  className="p-1 hover:bg-white rounded text-gray-600"
                   title="تكبير المعاينة"
                 >
                   <ZoomIn className="h-3.5 w-3.5" />
                 </button>
                 <button
                   onClick={() => setZoomLevel(1)}
-                  className="px-1.5 py-0.5 text-sm font-bold text-brand-dark/75 hover:text-brand-primary"
+                  className="px-1.5 py-0.5 text-[10px] font-bold text-gray-500 hover:text-brand-primary"
                 >
                   100%
                 </button>
@@ -1621,31 +1737,31 @@ export function AdminSheetBuilder() {
 
           {/* Selected Item Floating Sub-Toolbar */}
           {selectedSticker && (
-            <div className="bg-brand-primary/10 border border-brand-primary/20 p-2.5 rounded-2xl flex items-center justify-between gap-3 text-sm font-bold animate-in fade-in">
+            <div className="bg-brand-primary/10 border border-brand-primary/20 p-2.5 rounded-2xl flex items-center justify-between gap-3 text-xs font-bold animate-in fade-in">
               <div className="flex items-center gap-2">
                 <span className="text-brand-primary font-black">العنصر المحدد:</span>
-                <span className="text-brand-dark truncate max-w-[150px]">{selectedSticker.title}</span>
-                <span className="text-brand-dark/75">({(selectedSticker.widthMm/10).toFixed(1)} × {(selectedSticker.heightMm/10).toFixed(1)} سم)</span>
+                <span className="text-gray-800 truncate max-w-[150px]">{selectedSticker.title}</span>
+                <span className="text-gray-500">({(selectedSticker.widthMm/10).toFixed(1)} × {(selectedSticker.heightMm/10).toFixed(1)} سم)</span>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={handleRotateSelected}
-                  className="px-2.5 py-1 bg-white hover:bg-brand-card text-brand-dark rounded-lg border border-brand-card flex items-center gap-1 text-sm"
+                  className="px-2.5 py-1 bg-white hover:bg-gray-100 text-brand-dark rounded-lg border border-gray-200 flex items-center gap-1 text-[11px] shadow-sm"
                 >
                   <RotateCw className="h-3 w-3" />
                   <span>تدوير 90°</span>
                 </button>
                 <button
                   onClick={handleDuplicateSelected}
-                  className="px-2.5 py-1 bg-white hover:bg-brand-card text-brand-dark rounded-lg border border-brand-card flex items-center gap-1 text-sm"
+                  className="px-2.5 py-1 bg-white hover:bg-gray-100 text-brand-dark rounded-lg border border-gray-200 flex items-center gap-1 text-[11px] shadow-sm"
                 >
                   <Copy className="h-3 w-3" />
                   <span>تكرار</span>
                 </button>
                 <button
                   onClick={handleDeleteSelected}
-                  className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg border border-red-200 flex items-center gap-1 text-sm"
+                  className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg border border-red-200 flex items-center gap-1 text-[11px]"
                 >
                   <Trash2 className="h-3 w-3" />
                   <span>حذف</span>
@@ -1655,14 +1771,14 @@ export function AdminSheetBuilder() {
           )}
 
           {/* Visual Interactive Canvas Area */}
-          <div className="bg-brand-card p-6 rounded-3xl border border-brand-card shadow-inner flex items-center justify-center overflow-auto min-h-[560px]">
+          <div className="bg-gray-100/90 p-6 rounded-3xl border border-gray-200/80 shadow-inner flex items-center justify-center overflow-auto min-h-[560px]">
             <div
               style={{
                 transform: `scale(${zoomLevel})`,
                 transformOrigin: "center center",
                 transition: "transform 0.15s ease",
               }}
-              className="relative rounded-sm transition-colors"
+              className="relative shadow-2xl rounded-sm transition-all"
             >
               {/* The Active Sheet Plane */}
               <div
@@ -1722,11 +1838,11 @@ export function AdminSheetBuilder() {
                       }}
                       className={`group select-none flex items-center justify-center p-0.5 transition-shadow ${
                         isSelected
-                          ? "ring-2 ring-brand-primary bg-brand-primary/10 rounded-sm"
-                          : "hover:ring-1 hover:ring-brand-primary"
+                          ? "ring-2 ring-brand-primary shadow-lg bg-brand-primary/10 rounded-sm"
+                          : "hover:ring-1 hover:ring-blue-400"
                       }`}
                     >
-                      <img referrerPolicy="no-referrer"
+                      <img
                         src={getImageUrl(sticker.imageUrl)}
                         alt={sticker.title}
                         draggable={false}
@@ -1739,7 +1855,7 @@ export function AdminSheetBuilder() {
                       />
 
                       {/* Dimension tag on hover */}
-                      <span className="opacity-0 group-hover:opacity-100 absolute -bottom-5 bg-brand-dark text-white text-sm font-bold px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap transition-opacity">
+                      <span className="opacity-0 group-hover:opacity-100 absolute -bottom-5 bg-gray-900/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap transition-opacity">
                         {(sticker.widthMm / 10).toFixed(1)} × {(sticker.heightMm / 10).toFixed(1)} سم
                       </span>
                     </div>
@@ -1750,14 +1866,27 @@ export function AdminSheetBuilder() {
           </div>
 
           {/* Quick Helper Note */}
-          <div className="bg-brand-light border border-brand-light p-4 rounded-2xl flex items-start gap-3 text-sm text-brand-dark">
-            <Info className="h-5 w-5 text-ink-700 flex-shrink-0 mt-0.5" />
-            <div className="space-y-1.5 leading-relaxed"><ul className="list-inside list-disc space-y-1 text-base font-medium leading-relaxed"><li>المقاس بيتقري من الصورة نفسها، والهوامش الفاضية بتتشال</li><li>الاستيكرات بتتداخل مع بعضها حسب شكلها عشان الورقة تكفي أكتر</li><li>الملف بينزل بمقاسه الحقيقي للمطبعة</li></ul>
+          <div className="bg-gradient-to-r from-blue-50/90 via-indigo-50/90 to-blue-50/90 border border-blue-200/80 p-4 rounded-2xl flex items-start gap-3 text-xs text-blue-950 shadow-sm">
+            <Info className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <div className="space-y-1.5 leading-relaxed">
+              <p className="font-black text-sm text-blue-900">
+                ميزات التعشيق المنحني (Alpha Contour Nesting) والمقاسات التلقائية:
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-blue-900/90 text-[11px]">
+                <li>
+                  <strong>قراءة المقاسات الحقيقية والتفريغ:</strong> يتعرف النظام فورياً على أبعاد البكسل والـ DPI المحفوظة بكل صورة وتفريغ أي هوامش فارغة، لحساب مقاس الطباعة الحقيقي بالسنتيمتر تلقائياً.
+                </li>
+                <li>
+                  <strong>تعشيق الحواف والمنحنيات المفرغة:</strong> لا يعامل الصور كمستطيلات صلبة فقط، بل يفحص بكسلات الشفافية (Alpha Channel) ويدخل الاستيكرات داخل زوايا وانحناءات بعضها البعض بمسافة الفاصل المضبوطة (<strong>{gapMm} مم</strong>)، مما يزيد استغلال مساحة الشيت بنسبة تصل إلى <strong>40% إضافية</strong>.
+                </li>
+                <li>
+                  <strong>تصدير فائق 300 DPI:</strong> يتم دمج وسم الـ pHYs داخل ملف الـ PNG الناتج لفتحه بأبعاده الحقيقية في برامج المطابع (Photoshop, Illustrator) وماكينات البلوتر (Silhouette, Cricut, Graphtec).
+                </li>
+              </ul>
             </div>
           </div>
         </div>
       </div>
-    </Page>
     </div>
   );
 }

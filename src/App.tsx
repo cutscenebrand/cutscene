@@ -5,75 +5,74 @@
 
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import { lazy, Suspense } from "react";
+import { useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
-import { SettingsProvider } from "./context/SettingsContext";
+import { SettingsProvider, useSettings } from "./context/SettingsContext";
 import { MusicProvider } from "./context/MusicContext";
 import { GlobalMusicPlayer } from "./components/GlobalMusicPlayer";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { Layout } from "./components/Layout";
 
-import { CinematicLoader } from "./components/CinematicLoader";
+import { Home } from "./pages/Home";
+import { BoxOffice } from "./pages/BoxOffice";
+import { Shop } from "./pages/Shop";
+import { Watchlist } from "./pages/Watchlist";
+import { Login } from "./pages/Login";
+import { Register } from "./pages/Register";
+import { AdminLayout } from "./pages/Admin/AdminLayout";
+import { ProductManager } from "./pages/Admin/ProductManager";
+import { AdminDashboard } from "./pages/Admin/AdminDashboard";
+import { AdminOrders } from "./pages/Admin/AdminOrders";
+import { CouponsManager } from "./pages/Admin/CouponsManager";
+import { MediaManager } from "./pages/Admin/MediaManager";
+import CollectionsManager from "./pages/Admin/CollectionsManager";
+import { AdminSettings } from "./pages/Admin/AdminSettings";
+import { UsersView } from "./pages/Admin/UsersView";
+import { ReportsView } from "./pages/Admin/ReportsView";
+import { AuditLogView } from "./pages/Admin/AuditLogView";
+import { AutomationManager } from "./pages/Admin/AutomationManager";
+import { SocialMediaAI } from "./pages/Admin/SocialMediaAI";
+import { DigitalMarketing } from "./pages/Admin/DigitalMarketing";
+import { SheetTemplateManager } from "./pages/Admin/SheetTemplateManager";
+import { AdminSheetBuilder } from "./pages/Admin/AdminSheetBuilder";
+import SupportTicketsManager from "./pages/Admin/SupportTicketsManager";
+import { CreateYourSheet } from "./pages/CreateYourSheet";
+import { BundlesPage } from "./pages/BundlesPage";
+import { CartPage } from "./pages/CartPage";
+import { Checkout } from "./pages/Checkout";
+import { OrderSuccess } from "./pages/OrderSuccess";
+import { Account } from "./pages/Profile/Account";
+import { ViewingHistory } from "./pages/Profile/ViewingHistory";
+import { SearchResults } from "./pages/SearchResults";
+import { ProductDetails } from "./pages/ProductDetails";
+import { SplashScreen } from "./components/SplashScreen";
 import { ScrollToTop } from "./components/ScrollToTop";
-import { fetchNext, pages } from "./pages";
+import { About, Contact, FAQ, Terms, Returns } from "./pages/InfoPages";
+import { TelegramApp } from "./pages/TelegramApp";
 import { useLocation } from "react-router-dom";
-import { bootOver } from "./film/boot";
 import { trackEvent } from "./lib/analytics";
 import { useEffect } from "react";
 
-// Each page is downloaded when it is opened, so the first one shows sooner.
-const Home = lazy(() => pages.Home().then((m) => ({ default: m.Home })));
-const BoxOffice = lazy(() => pages.BoxOffice().then((m) => ({ default: m.BoxOffice })));
-const Shop = lazy(() => pages.Shop().then((m) => ({ default: m.Shop })));
-const FilmWorld = lazy(() => pages.FilmWorld().then((m) => ({ default: m.FilmWorld })));
-const Watchlist = lazy(() => pages.Watchlist().then((m) => ({ default: m.Watchlist })));
-const Login = lazy(() => pages.Login().then((m) => ({ default: m.Login })));
-const Register = lazy(() => pages.Register().then((m) => ({ default: m.Register })));
-const CreateYourSheet = lazy(() => pages.CreateYourSheet().then((m) => ({ default: m.CreateYourSheet })));
-const BundlesPage = lazy(() => pages.BundlesPage().then((m) => ({ default: m.BundlesPage })));
-const CartPage = lazy(() => pages.CartPage().then((m) => ({ default: m.CartPage })));
-const Checkout = lazy(() => pages.Checkout().then((m) => ({ default: m.Checkout })));
-const OrderSuccess = lazy(() => pages.OrderSuccess().then((m) => ({ default: m.OrderSuccess })));
-const Account = lazy(() => pages.Account().then((m) => ({ default: m.Account })));
-const ViewingHistory = lazy(() => pages.ViewingHistory().then((m) => ({ default: m.ViewingHistory })));
-const SearchResults = lazy(() => pages.SearchResults().then((m) => ({ default: m.SearchResults })));
-const ProductDetails = lazy(() => pages.ProductDetails().then((m) => ({ default: m.ProductDetails })));
-const About = lazy(() => pages.InfoPages().then((m) => ({ default: m.About })));
-const NotFound = lazy(() => pages.InfoPages().then((m) => ({ default: m.NotFound })));
-const Contact = lazy(() => pages.InfoPages().then((m) => ({ default: m.Contact })));
-const FAQ = lazy(() => pages.InfoPages().then((m) => ({ default: m.FAQ })));
-const Terms = lazy(() => pages.InfoPages().then((m) => ({ default: m.Terms })));
-const Returns = lazy(() => pages.InfoPages().then((m) => ({ default: m.Returns })));
-
-// The dashboard is large and only the owner opens it, so visitors do not download it.
-const AdminLayout = lazy(() => import("./pages/Admin/AdminLayout").then((m) => ({ default: m.AdminLayout })));
-const ProductManager = lazy(() => import("./pages/Admin/ProductManager").then((m) => ({ default: m.ProductManager })));
-const MockupStudio = lazy(() => import("./pages/Admin/MockupStudio").then((m) => ({ default: m.MockupStudio })));
-const AdminDashboard = lazy(() => import("./pages/Admin/AdminDashboard").then((m) => ({ default: m.AdminDashboard })));
-const AdminOrders = lazy(() => import("./pages/Admin/AdminOrders").then((m) => ({ default: m.AdminOrders })));
-const CouponsManager = lazy(() => import("./pages/Admin/CouponsManager").then((m) => ({ default: m.CouponsManager })));
-const MediaManager = lazy(() => import("./pages/Admin/MediaManager").then((m) => ({ default: m.MediaManager })));
-const CollectionsManager = lazy(() => import("./pages/Admin/CollectionsManager"));
-const AdminSettings = lazy(() => import("./pages/Admin/AdminSettings").then((m) => ({ default: m.AdminSettings })));
-const UsersView = lazy(() => import("./pages/Admin/UsersView").then((m) => ({ default: m.UsersView })));
-const ReportsView = lazy(() => import("./pages/Admin/ReportsView").then((m) => ({ default: m.ReportsView })));
-const AuditLogView = lazy(() => import("./pages/Admin/AuditLogView").then((m) => ({ default: m.AuditLogView })));
-const AutomationManager = lazy(() => import("./pages/Admin/AutomationManager").then((m) => ({ default: m.AutomationManager })));
-const SocialMediaAI = lazy(() => import("./pages/Admin/SocialMediaAI").then((m) => ({ default: m.SocialMediaAI })));
-const DigitalMarketing = lazy(() => import("./pages/Admin/DigitalMarketing").then((m) => ({ default: m.DigitalMarketing })));
-const SheetTemplateManager = lazy(() => import("./pages/Admin/SheetTemplateManager").then((m) => ({ default: m.SheetTemplateManager })));
-const AdminSheetBuilder = lazy(() => import("./pages/Admin/AdminSheetBuilder").then((m) => ({ default: m.AdminSheetBuilder })));
-const SupportTicketsManager = lazy(() => import("./pages/Admin/SupportTicketsManager"));
-const TelegramApp = lazy(() => import("./pages/TelegramApp").then((m) => ({ default: m.TelegramApp })));
-
 function AppContent() {
-  const { user } = useAuth();
+  const { loading: settingsLoading } = useSettings();
+  const { isLoading: authLoading, user } = useAuth();
+  const [splashDone, setSplashDone] = useState(true);
   const location = useLocation();
 
-  useEffect(fetchNext, []);
   useEffect(() => {
-    if (!/^\/($|world\/)/.test(location.pathname)) bootOver();
+    // Check if we need to show the splash screen
+    const lastSplash = localStorage.getItem("last_splash_seen");
+    const now = Date.now();
+    const twelveHours = 12 * 60 * 60 * 1000;
+    
+    // Only show splash if we haven't seen it in the last 12 hours
+    if (!lastSplash || now - parseInt(lastSplash, 10) > twelveHours) {
+      setSplashDone(false);
+    }
+  }, []);
+
+  useEffect(() => {
     trackEvent('page_view', undefined, user?.id);
     
     // Heartbeat for visitor tracking
@@ -83,6 +82,20 @@ function AppContent() {
     
     return () => clearInterval(interval);
   }, [location.pathname, user?.id]);
+
+  // The splash screen is "complete" only when the animation is done AND data is synced
+  const isSyncing = settingsLoading || authLoading;
+  const showSplash = !splashDone || (isSyncing && !splashDone);
+
+  if (showSplash) {
+    return <SplashScreen 
+      onComplete={() => {
+        localStorage.setItem("last_splash_seen", Date.now().toString());
+        setSplashDone(true);
+      }} 
+      isSyncing={isSyncing} 
+    />;
+  }
 
   return (
     <>
@@ -119,14 +132,12 @@ function AppContent() {
         }}
       />
       <ScrollToTop />
-      <Suspense fallback={<div className="grid min-h-screen place-items-center"><CinematicLoader size="lg" /></div>}>
       <Routes>
         {/* Storefront Layout */}
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="box-office" element={<BoxOffice />} />
           <Route path="shop" element={<Shop />} />
-          <Route path="world/:film" element={<FilmWorld />} />
           <Route path="bundles" element={<BundlesPage />} />
           <Route path="create-your-sheet" element={<CreateYourSheet />} />
           <Route path="login" element={<Login />} />
@@ -150,8 +161,6 @@ function AppContent() {
           </Route>
 
           <Route path="product/:id" element={<ProductDetails />} />
-
-          <Route path="*" element={<NotFound />} />
         </Route>
 
         {/* Protected Telegram Orders Mini App */}
@@ -165,7 +174,6 @@ function AppContent() {
           <Route element={<AdminLayout />}>
             <Route index element={<Navigate to="products" replace />} />
             <Route path="products" element={<ProductManager />} />
-            <Route path="mockups" element={<MockupStudio />} />
             <Route path="collections" element={<CollectionsManager />} />
             <Route path="media" element={<MediaManager />} />
             <Route path="stats" element={<AdminDashboard />} />
@@ -184,7 +192,6 @@ function AppContent() {
           </Route>
         </Route>
       </Routes>
-      </Suspense>
     </>
   );
 }

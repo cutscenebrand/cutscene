@@ -95,8 +95,7 @@ export function StickerSheetThumbnail({
   const safeAreaWidthPct = (safeArea.width / sheetWidthMm) * 100;
   const safeAreaHeightPct = (safeArea.height / sheetHeightMm) * 100;
 
-  // Without a template image the sheet is plain white paper.
-  const bgImg = sheetData.templateImageUrl;
+  const bgImg = sheetData.templateImageUrl || fallbackImage;
 
   return (
     <div

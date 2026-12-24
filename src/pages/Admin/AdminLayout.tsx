@@ -1,58 +1,112 @@
-import { useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { BarChart3, ClipboardList, FileText, Grid, Home, Image as ImageIcon, Layers, LogOut, Megaphone, Menu, MessageSquare, Scissors, Settings, Shirt, ShoppingBag, Sparkles, Ticket, Users, Wand2, X } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
-import { LiveLayer } from "../../live/Live";
+import { Outlet, Link, useLocation } from "react-router-dom";
+import { Clapperboard, Film, BarChart3, ShoppingBag, LogOut, Home, Ticket, Image as ImageIcon, Settings, Users, FileText, ClipboardList, Grid, Wand2, Sparkles, Layers, Megaphone, MessageSquare, Scissors } from "lucide-react";
 import { cn } from "../../lib/utils";
-
-const NAV = [
-  { title: "كل يوم", links: [["الأوردرات", "orders", ShoppingBag], ["المنتجات", "products", Shirt], ["استوديو الموك أب", "mockups", Layers], ["رسايل العملاء", "support-tickets", MessageSquare]] },
-  { title: "المتجر", links: [["الأفلام والمجموعات", "collections", Grid], ["كوبونات الخصم", "coupons", Ticket], ["الصور", "media", ImageIcon], ["تجميع شيت", "sheet-builder", Scissors], ["قوالب الشيت", "sheet-template", Layers]] },
-  { title: "التسويق", links: [["مساعد التسويق", "digital-marketing", Megaphone], ["خطة البوستات", "social-ai", Sparkles], ["منتجات من درايف", "automation", Wand2]] },
-  { title: "المتابعة", links: [["الإحصائيات", "stats", BarChart3], ["العملاء", "users", Users], ["التقارير", "reports", FileText], ["سجل التعديلات", "audit", ClipboardList], ["الإعدادات", "settings", Settings]] },
-] as const;
+import { useAuth } from "../../context/AuthContext";
 
 export function AdminLayout() {
-  const { pathname } = useLocation(), { logout, user } = useAuth(), [open, setOpen] = useState(false);
-  const here = NAV.flatMap((g) => [...g.links]).find(([, path]) => pathname.startsWith(`/admin/${path}`));
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  const location = useLocation();
+  const { logout, user } = useAuth();
 
-  const menu = (
-    <>
-      <div className="flex items-center justify-between px-6 py-5">
-        <Link to="/" dir="ltr" className="font-brand text-3xl font-black italic tracking-tighter">cut<span className="text-brand-primary">s</span>cene</Link>
-        <button onClick={() => setOpen(false)} aria-label="اقفل القايمة" className="grid h-11 w-11 place-items-center rounded-full bg-white/10 lg:hidden"><X className="h-5 w-5" /></button>
-      </div>
-      <nav aria-label="لوحة التحكم" className="flex-1 space-y-6 overflow-y-auto px-3 pb-6">
-        {NAV.map((group) => (
-          <div key={group.title}>
-            <p className="px-4 pb-2 text-sm font-bold text-white/65">{group.title}</p>
-            {group.links.map(([label, path, Icon]) => {
-              const on = here?.[1] === path;
-              return <Link key={path} to={`/admin/${path}`} aria-current={on ? "page" : undefined} className={cn("flex h-11 items-center gap-3 rounded-xl px-4 text-base font-bold transition-colors", on ? "bg-brand-primary text-white" : "text-white/85 hover:bg-white/10 hover:text-white")}><Icon className="h-5 w-5 shrink-0" />{label}</Link>;
-            })}
-          </div>
-        ))}
-      </nav>
-      <div className="border-t border-white/15 p-3">
-        <Link to="/" className="flex h-11 items-center gap-3 rounded-xl px-4 text-base font-bold text-white/85 hover:bg-white/10"><Home className="h-5 w-5" />ارجع للمتجر</Link>
-        <button onClick={logout} className="flex h-11 w-full items-center gap-3 rounded-xl px-4 text-base font-bold text-white/85 hover:bg-white/10"><LogOut className="h-5 w-5" />اخرج</button>
-      </div>
-    </>
-  );
+  const navItems = [
+    { name: "التسويق الرقمي", path: "/admin/digital-marketing", icon: Megaphone },
+    { name: "Sheet Studio (شيت بلدر)", path: "/admin/sheet-builder", icon: Scissors },
+    { name: "Sheet Template", path: "/admin/sheet-template", icon: Layers },
+    { name: "Set List", path: "/admin/products", icon: Film },
+    { name: "Collections", path: "/admin/collections", icon: Grid },
+    { name: "Media Vault", path: "/admin/media", icon: ImageIcon },
+    { name: "Box Office Receipts", path: "/admin/orders", icon: ShoppingBag },
+    { name: "Cheat Codes", path: "/admin/coupons", icon: Ticket },
+    { name: "Stats", path: "/admin/stats", icon: BarChart3 },
+    { name: "Users", path: "/admin/users", icon: Users },
+    { name: "Reports", path: "/admin/reports", icon: FileText },
+    { name: "Audit Log", path: "/admin/audit", icon: ClipboardList },
+    { name: "Automation", path: "/admin/automation", icon: Wand2 },
+    { name: "Social AI", path: "/admin/social-ai", icon: Sparkles },
+    { name: "Support & AI Tickets", path: "/admin/support-tickets", icon: MessageSquare },
+    { name: "Studio Settings", path: "/admin/settings", icon: Settings },
+  ];
 
   return (
-    <div dir="rtl" className="relative min-h-screen bg-white font-sans text-brand-dark lg:pr-72">
-      <LiveLayer />
-      <aside className="fixed inset-y-0 right-0 z-40 hidden w-72 flex-col bg-brand-dark text-white lg:flex">{menu}</aside>
-      {open && <div className="fixed inset-0 z-50 lg:hidden"><button aria-label="اقفل القايمة" onClick={() => setOpen(false)} className="absolute inset-0 bg-brand-dark/60" /><aside className="absolute inset-y-0 right-0 flex w-72 max-w-[86vw] flex-col bg-brand-dark text-white">{menu}</aside></div>}
+    <div className="flex min-h-screen bg-white text-brand-dark font-sans selection:bg-brand-primary/30">
+      {/* Sidebar - The Control Panel */}
+      <aside className="w-64 bg-gray-100 flex flex-col sticky top-0 h-screen shadow-sm z-20 border-r border-gray-200">
+        <div className="flex items-center gap-3 text-brand-primary p-6 border-b border-gray-200">
+          <Clapperboard className="h-8 w-8 drop-shadow-[0_0_8px_rgba(58,134,255,0.5)]" />
+          <span className="text-xl font-black uppercase tracking-widest font-brand text-brand-dark italic">Director</span>
+        </div>
+        
+        <nav className="flex-1 space-y-2 p-4 overflow-y-auto custom-scrollbar">
+          <div className="mb-4 px-4 py-2">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Main Menu</p>
+          </div>
+          {navItems.map((item) => {
+            const isActive = location.pathname.includes(item.path);
+            return (
+              <Link
+                key={item.name}
+                to={item.path}
+                className={cn(
+                  "flex items-center gap-3 rounded-2xl px-4 py-3 text-xs font-bold uppercase tracking-widest transition-all duration-300",
+                  isActive
+                    ? "bg-brand-primary text-white shadow-[0_0_15px_rgba(58,134,255,0.3)]"
+                    : "text-brand-dark/60 hover:bg-gray-200 hover:text-brand-dark"
+                )}
+              >
+                <item.icon className={cn("h-4 w-4", isActive && "drop-shadow-[0_0_5px_rgba(255,255,255,0.3)]")} />
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
 
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b-2 border-brand-card bg-white px-4 md:px-8">
-        <button onClick={() => setOpen(true)} aria-label="افتح القايمة" className="grid h-11 w-11 place-items-center rounded-full bg-brand-card lg:hidden"><Menu className="h-5 w-5" /></button>
-        <p className="min-w-0 flex-1 truncate text-lg font-black">{here?.[0] ?? "لوحة التحكم"}</p>
-        <p className="flex items-center gap-3 text-base font-bold"><bdi className="max-sm:hidden">{user?.name}</bdi><span className="grid h-10 w-10 place-items-center rounded-full bg-brand-light font-black">{user?.name?.[0] ?? "A"}</span></p>
-      </header>
-      <main dir="rtl" className="min-w-0 px-4 py-6 md:px-8 md:py-8"><Outlet /></main>
+        <div className="p-4 border-t border-gray-200 space-y-2">
+          <Link 
+            to="/" 
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-xs font-bold uppercase tracking-widest text-brand-dark/60 hover:bg-gray-200 hover:text-brand-dark transition-all"
+          >
+            <Home className="h-4 w-4" />
+            Return to Storefront
+          </Link>
+          <button 
+            onClick={logout} 
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-xs font-bold uppercase tracking-widest text-red-500 hover:bg-red-50 transition-all"
+          >
+            <LogOut className="h-4 w-4" />
+            Exit Studio
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col bg-white">
+        {/* Cinematic Header */}
+        <header className="h-20 border-b border-gray-200 bg-white/80 backdrop-blur-md flex items-center justify-between px-8 sticky top-0 z-10">
+          <div className="flex items-center gap-4">
+            <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-brand-primary to-brand-light flex items-center justify-center text-white font-black shadow-[0_0_15px_rgba(58,134,255,0.3)]">
+              {user?.name?.[0] || "A"}
+            </div>
+            <div>
+              <p className="text-sm font-black uppercase tracking-widest text-brand-dark">{user?.name || "Admin"}</p>
+              <p className="text-xs uppercase tracking-tighter text-brand-dark/60">Executive Producer</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-6">
+            <div className="flex flex-col items-end">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/60">Studio Status</p>
+              <div className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_5px_rgba(16,185,129,0.5)]"></span>
+                <p className="text-xs font-bold uppercase tracking-widest text-emerald-600">Live on Set</p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-auto p-8 custom-scrollbar bg-white">
+          <div className="bg-white border border-gray-100 shadow-sm rounded-3xl p-6 min-h-full">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

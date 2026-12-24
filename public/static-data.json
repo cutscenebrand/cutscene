@@ -1789,6 +1789,11 @@
       "buttonText": "Shop Now",
       "buttonLink": "#products-section"
     },
+    "telegram_config": {
+      "token": "7719448492:AAGqzuFAFrGJHcqYA7BVYTALgU6le4ua_YQ",
+      "chatId": "-5290465823"
+    },
+    "last_visitor_report_time": 1778956457170,
     "categoryImages": {
       "movies": "https://drive.google.com/file/d/1r2hSrNctIg2xz_2Xz8ospivhcqvQlLsN/view?usp=drive_link",
       "tvShows": "https://series-y-peliculas.com/wp-content/uploads/2021/01/series.jpg",

@@ -11,10 +11,7 @@ const isProduction = typeof process !== 'undefined'
 const isBrowser = typeof window !== 'undefined';
 const isGitHubPages = isBrowser && window.location.hostname.includes('github.io');
 
-// Set VITE_API_BASE_URL when building to point the site at another server.
-const customServer = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_API_BASE_URL : undefined;
-
-export const API_BASE_URL = isBrowser && customServer ? customServer : isGitHubPages 
+export const API_BASE_URL = isGitHubPages 
   ? "https://ais-pre-3yn7g7wuqe5k5dfv5rpyzs-203126784499.europe-west2.run.app" 
   : (isBrowser ? window.location.origin : (process.env.API_BASE_URL || "https://ais-pre-3yn7g7wuqe5k5dfv5rpyzs-203126784499.europe-west2.run.app"));
 

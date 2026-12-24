@@ -1,32 +1,26 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, useEffect } from "react";
 import { ProductCard } from "../components/ProductCard";
 import { ProductSkeleton } from "../components/ProductSkeleton";
 import { motion } from "motion/react";
-import { Film, Loader2, Sparkles, Clapperboard, Shirt, Ticket, Coffee, GlassWater, Gift, BookOpen } from "lucide-react";
+import { Film, Loader2, Sparkles, Clapperboard, Shirt, Ticket, Coffee, GlassWater, Gift, HelpCircle, BookOpen } from "lucide-react";
 import { cn } from "../lib/utils";
 import { apiFetch } from "../lib/api";
-import { useNavigationType, useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { useSettings } from "../context/SettingsContext";
 import { useMusic } from "../context/MusicContext";
+import { ThemeEffect, InlineQuote } from "../components/effects/ThemeEffect";
 import { NotebookOfferBanner } from "../components/NotebookOfferBanner";
-import { BundlesBanner, LiveBanner } from "../components/BundlesBanner";
-import { CuttingTable } from "../components/CuttingTable";
-import { sectionScene } from "../components/StoreSections";
-import { Live } from "../live/Live";
-import type { LiveKind } from "../live/engine";
 import { useNotebookOffer } from "../hooks/useNotebookOffer";
-import { worldNamed } from "../worlds/worlds";
-import { isClothing, isMood } from "../utils/clothing";
 
 const CATEGORY_MAP: Record<string, { en: string; ar: string; icon: any }> = {
   "all": { en: "All Scenes", ar: "الكل", icon: Clapperboard },
-  "bundles": { en: "Bundles & Packs", ar: "البندلز", icon: Gift },
+  "bundles": { en: "Bundles & Packs", ar: "البندلات والتوفير 🎁", icon: Gift },
   "posters": { en: "Posters", ar: "بوسترات", icon: Sparkles },
   "portraits": { en: "Posters", ar: "بوسترات", icon: Sparkles },
   "tshirts": { en: "T-Shirts & Hoodies", ar: "تيشيرتات وهوديز", icon: Shirt },
   "stickers": { en: "Stickers", ar: "استيكرات", icon: Ticket },
-  "notebooks": { en: "Notebooks", ar: "نوت بوك", icon: BookOpen },
-  "notebook": { en: "Notebooks", ar: "نوت بوك", icon: BookOpen },
+  "notebooks": { en: "Notebooks", ar: "نوت بوك 🔥", icon: BookOpen },
+  "notebook": { en: "Notebooks", ar: "نوت بوك 🔥", icon: BookOpen },
   "mugs": { en: "Mugs", ar: "مجات", icon: Coffee },
   "water bottles": { en: "Water Bottles", ar: "حافظات مياه", icon: GlassWater },
   "wristbands": { en: "Wristbands", ar: "حظاظات", icon: Gift },
@@ -38,17 +32,13 @@ const getCategoryDetails = (cat: string) => {
   return {
     en: cat.charAt(0).toUpperCase() + cat.slice(1),
     ar: cat,
-    icon: Film
+    icon: HelpCircle
   };
 };
 
-/** How many products come at a time, and how many each list was showing when it was left. */
-const PART = 24, SEEN = new Map<string, number>();
-
-const filmTitle = (name: string) => worldNamed(name)?.name ?? name;
-
 export function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const initialFranchise = searchParams.get("franchise");
   const category = searchParams.get("category");
   const { settings } = useSettings();
   const { setTrack } = useMusic();
@@ -56,8 +46,9 @@ export function Shop() {
   const [products, setProducts] = useState<any[]>([]);
   const [collections, setCollections] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const asked = searchParams.get("franchise"), selectedFranchise: string | null = asked && (collections.find((c) => filmTitle(c.name).toLowerCase() === filmTitle(asked).toLowerCase())?.name ?? asked);
-  const setSelectedFranchise = (name: string | null) => setSearchParams((now) => { if (name) now.set("franchise", name); else now.delete("franchise"); return now; });
+  const [selectedFranchise, setSelectedFranchise] = useState<string | null>(
+    initialFranchise,
+  );
   const [selectedSubCollection, setSelectedSubCollection] = useState<
     string | null
   >(null);
@@ -81,20 +72,13 @@ export function Shop() {
     fetchData();
   }, []);
 
-  // A long list comes in parts. Coming back from a product finds as many as before.
-  const view = searchParams.toString(), back = useNavigationType() === "POP";
-  const [shown, setShown] = useState(() => (back && SEEN.get(view)) || PART);
-  const first = useRef(true);
-  useEffect(() => { if (first.current) { first.current = false; return; } setShown((back && SEEN.get(view)) || PART); }, [view]);
-  useEffect(() => { SEEN.set(view, shown); }, [shown]);
-
-  // On a phone the chosen film or section may be further along its row.
+  // Update URL when franchise changes
   useEffect(() => {
-    for (const on of document.querySelectorAll('[data-row] [aria-pressed="true"]')) {
-      const row = on.closest("[data-row]")!, a = on.getBoundingClientRect(), b = row.getBoundingClientRect();
-      row.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: "instant" });
-    }
-  }, [view, loading]);
+    const params: any = {};
+    if (selectedFranchise) params.franchise = selectedFranchise;
+    if (category) params.category = category;
+    setSearchParams(params);
+  }, [selectedFranchise, setSearchParams, category]);
 
   // Update music when franchise changes
   useEffect(() => {
@@ -135,12 +119,28 @@ export function Shop() {
     categoryTabs.push("posters");
   }
 
-  if (products.some((p) => !p.isHidden && isClothing(p))) categoryTabs.push("tshirts");
+  // Add clothes (T-Shirts) if they exist
+  if (
+    products.some(
+      (p) =>
+        !p.isGallery &&
+        !p.isHidden &&
+        (!p.genres ||
+          p.genres.length === 0 ||
+          p.genres.some(
+            (g) =>
+              g.toLowerCase() === "t-shirts" ||
+              g.toLowerCase() === "tshirts" ||
+              g.toLowerCase() === "hoodies"
+          ))
+    )
+  ) {
+    categoryTabs.push("tshirts");
+  }
 
   // Add other dynamic categories (like Stickers, Mugs, Water Bottles, Wristbands)
   activeProductCategories.forEach((cat) => {
     const normalized = cat.toLowerCase();
-    if (!CATEGORY_MAP[normalized] && (isMood(cat) || !products.some((p) => !p.isHidden && !p.isGallery && p.genres?.some((g: string) => g?.trim() === cat)))) return;
     if (
       normalized !== "posters" &&
       normalized !== "portraits" &&
@@ -164,7 +164,7 @@ export function Shop() {
         if (normalizedCategory === "portraits" || normalizedCategory === "posters") {
           return products.some((p) => p.franchise === col.name && p.isGallery && !p.isHidden);
         } else if (normalizedCategory === "tshirts") {
-          return products.some((p) => p.franchise === col.name && !p.isHidden && isClothing(p));
+          return products.some((p) => p.franchise === col.name && !p.isGallery && !p.isHidden && (!p.genres || p.genres.length === 0 || p.genres.some(g => g.toLowerCase() === "tshirts" || g.toLowerCase() === "t-shirts" || g.toLowerCase() === "hoodies")));
         } else {
           return products.some((p) => 
             p.franchise === col.name && 
@@ -205,7 +205,7 @@ export function Shop() {
         if (normalizedCategory === "portraits" || normalizedCategory === "posters") {
           categoryMatch = p.isGallery === true;
         } else if (normalizedCategory === "tshirts") {
-          categoryMatch = isClothing(p);
+          categoryMatch = !p.isGallery && (!p.genres || p.genres.length === 0 || p.genres.some(g => g.toLowerCase() === "tshirts" || g.toLowerCase() === "t-shirts" || g.toLowerCase() === "hoodies" || g.toLowerCase() === "t-shirt" || g.toLowerCase() === "hoodie"));
         } else {
           // Dynamic category match
           categoryMatch = (Array.isArray(p.genres) ? p.genres : []).some(
@@ -227,43 +227,128 @@ export function Shop() {
   );
 
   const details = category ? getCategoryDetails(category) : null;
-  const pageTitle = details && category !== "all" ? details.ar : selectedFranchise && filmTitle(selectedFranchise);
+  const pageTitle =
+    category === "portraits" || category === "posters"
+      ? "The Gallery"
+      : category === "tshirts"
+        ? "Now Showing"
+        : details
+          ? details.en
+          : "The Shop";
+  const pageSubtitle =
+    category === "portraits" || category === "posters"
+      ? "Limited edition cinematic posters for your sanctuary."
+      : category === "tshirts"
+        ? "Find your cinematic fit by vibe or universe."
+        : details
+          ? `Premium custom-crafted ${details.en.toLowerCase()} for your collection.`
+          : "Find your cinematic fit by vibe or universe.";
 
   return (
     <>
+      <ThemeEffect franchise={selectedFranchise} />
       <div
         className={cn(
-          "space-y-12 pb-24 min-h-screen md:p-6 relative transition-colors duration-500",
-          "bg-white text-brand-dark",
+          "space-y-12 pb-24 min-h-screen p-6 relative z-10 transition-colors duration-500",
+          selectedFranchise ? "bg-transparent" : "bg-white text-brand-dark",
         )}
       >
-        <div className={cn("text-center", "pt-6 md:pt-12")}>
-          <h1 dir={pageTitle ? "auto" : "ltr"} className={cn("font-brand font-black text-brand-dark", pageTitle ? "text-4xl leading-snug md:text-7xl md:leading-snug" : "text-5xl uppercase italic tracking-tighter md:text-8xl")}>
-            {pageTitle ?? <>The <span className="text-brand-primary underline decoration-8 underline-offset-[12px]">Stage</span></>}
-          </h1>
-          <p dir="rtl" className="mx-auto mt-4 max-w-xl text-base font-semibold text-brand-dark/70 md:mt-8 md:text-lg">{loading ? "لحظة واحدة" : <>{filteredProducts.length} منتج. اختار الفيلم أو القسم اللي بتحبه</>}</p>
+        {!selectedFranchise && (
+          <div className="flex flex-col items-center text-center space-y-4 pt-12 md:pt-20">
+            <h1 className="font-brand text-5xl md:text-8xl font-black italic tracking-tighter text-brand-dark">
+              THE{" "}
+              <span className="text-brand-primary underline decoration-8 underline-offset-[12px]">
+                STAGE
+              </span>
+            </h1>
+            <p className="text-[10px] md:text-sm font-black uppercase tracking-[0.6em] text-brand-dark/20 ml-[0.6em]">
+              Premium Original Wear & Cinema Art
+            </p>
+          </div>
+        )}
+
+        <div
+          className={cn(
+            "flex items-center gap-3 border-b pb-6 transition-colors duration-500",
+            selectedFranchise ? "border-white/5" : "border-gray-100",
+          )}
+        >
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary/10 text-brand-primary">
+            {category === "portraits" ? (
+              <Sparkles className="h-6 w-6" />
+            ) : (
+              <Film className="h-6 w-6" />
+            )}
+          </div>
+          <div>
+            <h1 className="font-brand text-4xl font-black uppercase tracking-tight text-brand-dark italic">
+              {pageTitle}
+            </h1>
+            <p className="text-brand-dark/60 text-sm uppercase tracking-widest">
+              {pageSubtitle}
+            </p>
+          </div>
         </div>
 
         {loading ? (
           <div className="space-y-10">
             {/* Skeletons Grid */}
-            <div className="store-wall grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 pt-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <ProductSkeleton key={i} />
               ))}
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-8 md:gap-10">
+          <div className="space-y-10">
             {/* Filters */}
             <div className="flex flex-col gap-8">
               {/* Shop by Universe */}
-              <div dir="rtl" className="space-y-4">
-                <h2 className="flex items-center gap-2 text-xl font-black text-brand-dark"><Clapperboard className="h-5 w-5 text-brand-primary" /> اختار الفيلم</h2>
-                <div data-row className="flex overflow-x-auto no-scrollbar gap-3 md:gap-4 pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap">
-                  <button onClick={() => setSelectedFranchise(null)} aria-pressed={!selectedFranchise} className={cn("min-h-11 shrink-0 whitespace-nowrap rounded-full px-5 text-sm font-black transition-colors duration-200 md:px-7", !selectedFranchise ? "bg-brand-dark text-white" : "bg-brand-card text-brand-dark/80 hover:bg-brand-light hover:text-brand-dark")}>كل الأفلام</button>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-brand-dark">
+                  <Clapperboard className="h-5 w-5 text-brand-primary" />
+                  <h2 className="font-brand text-xl font-black uppercase tracking-widest italic">
+                    {category === "portraits"
+                      ? "Browse Gallery by Universe"
+                      : "Shop by Universe"}
+                  </h2>
+                </div>
+                <div className="flex overflow-x-auto no-scrollbar gap-3 md:gap-4 pb-4 -mx-6 px-6 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap">
+                  <button
+                    onClick={() => setSelectedFranchise(null)}
+                    className={cn(
+                      "shrink-0 rounded-full px-6 py-3 md:px-8 md:py-3.5 text-[10px] md:text-sm font-black uppercase tracking-[0.2em] italic whitespace-nowrap transition-all duration-500",
+                      selectedFranchise === null
+                        ? selectedFranchise
+                          ? "bg-white text-brand-dark shadow-xl scale-105"
+                          : "bg-brand-dark text-white shadow-xl scale-105"
+                        : selectedFranchise
+                          ? "bg-white/10 text-white/40 border border-white/5 backdrop-blur-md hover:bg-white/20 hover:text-white"
+                          : "bg-black/5 text-brand-dark/40 border border-black/5 hover:bg-black/10 hover:text-brand-dark/60",
+                    )}
+                  >
+                    {category === "portraits" ? "All Posters" : "All Universes"}
+                  </button>
                   {allFranchises.map((franchise) => (
-                    <button key={franchise} dir="ltr" aria-pressed={selectedFranchise === franchise} onClick={() => { setSelectedFranchise(franchise); setSelectedSubCollection(null); }} className={cn("min-h-11 shrink-0 whitespace-nowrap rounded-full px-5 text-sm font-black transition-colors duration-200 md:px-7", selectedFranchise === franchise ? "bg-brand-dark text-white" : "bg-brand-card text-brand-dark/80 hover:bg-brand-light hover:text-brand-dark")}>{filmTitle(franchise)}</button>
+                    <button
+                      key={franchise as string}
+                      onClick={() => {
+                        setSelectedFranchise(franchise as string);
+                        setSelectedSubCollection(null);
+                      }}
+                      className={cn(
+                        "shrink-0 rounded-full px-6 py-3 md:px-8 md:py-3.5 text-[10px] md:text-sm font-black uppercase tracking-[0.2em] italic whitespace-nowrap transition-all duration-500",
+                        selectedFranchise === franchise
+                          ? selectedFranchise
+                            ? "bg-white text-brand-dark shadow-xl scale-105 ring-2 ring-brand-primary/50"
+                            : "bg-brand-dark text-white shadow-xl scale-105 ring-2 ring-brand-primary/50"
+                          : selectedFranchise
+                            ? "bg-white/10 text-white/40 border border-white/5 backdrop-blur-md hover:bg-white/20 hover:text-white"
+                            : "bg-black/5 text-brand-dark/40 border border-black/5 hover:bg-black/10 hover:text-brand-dark/60",
+                      )}
+                    >
+                      {franchise as string}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -272,24 +357,24 @@ export function Shop() {
             {/* Sub-Collections Filter */}
             {subCollections.length > 0 && (
               <div className="pt-4 border-t border-gray-100">
-                <div className="flex overflow-x-auto no-scrollbar gap-2 md:gap-3 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap flex-nowrap shrink-0 items-center">
+                <div className="flex overflow-x-auto no-scrollbar gap-2 md:gap-3 pb-2 -mx-6 px-6 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap flex-nowrap shrink-0 items-center">
                   <button
                     onClick={() => setSelectedSubCollection(null)}
                     className={cn(
-                      "shrink-0 rounded-full px-5 min-h-11 text-sm font-black transition-colors",
+                      "shrink-0 rounded-full px-4 py-2 md:px-5 md:py-2.5 text-[10px] md:text-xs font-black uppercase tracking-widest transition-all",
                       selectedSubCollection === null
                         ? "bg-brand-primary text-white shadow-md"
                         : "bg-gray-100 text-brand-dark/60 shadow-sm hover:bg-gray-200",
                     )}
                   >
-                    كل <bdi>{selectedFranchise}</bdi>
+                    All {selectedFranchise}
                   </button>
                   {subCollections.map((sub: string) => (
                     <button
                       key={sub}
                       onClick={() => setSelectedSubCollection(sub)}
                       className={cn(
-                        "shrink-0 rounded-full px-5 min-h-11 text-sm font-black transition-colors",
+                        "shrink-0 rounded-full px-4 py-2 md:px-5 md:py-2.5 text-[10px] md:text-xs font-black uppercase tracking-widest transition-all",
                         selectedSubCollection === sub
                           ? "bg-brand-primary text-white shadow-md"
                           : "bg-gray-100 text-brand-dark/60 shadow-sm hover:bg-gray-200",
@@ -302,23 +387,28 @@ export function Shop() {
               </div>
             )}
 
+            {/* Inline Quote */}
+            <InlineQuote franchise={selectedFranchise} />
+
             {/* Dynamic Cinematic Category Carousel */}
-            <div className="flex flex-col items-center gap-2 pt-6 md:gap-4 md:py-8 border-t border-gray-100">
-              <h2 dir="rtl" className="font-brand text-xl font-black text-brand-dark md:text-2xl">تصفّح حسب القسم</h2>
-              <div data-live-clip className="relative w-full overflow-hidden">
-                <div data-row className="flex overflow-x-auto no-scrollbar py-3">
-                <div className="mx-auto flex w-max gap-3 px-2 md:gap-4">
+            <div className="flex flex-col items-center gap-4 py-8 border-t border-gray-100 dark:border-white/5">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-brand-dark/40 dark:text-white/40">
+                Browse by Category / تصفح حسب التصنيف
+              </p>
+              <div className="relative w-full overflow-hidden">
+                {/* Left/Right soft edge-fade indicator overlays on mobile */}
+                <div className="absolute left-0 top-0 bottom-4 w-6 bg-gradient-to-r from-white dark:from-brand-dark to-transparent pointer-events-none z-20 md:hidden" />
+                <div className="absolute right-0 top-0 bottom-4 w-6 bg-gradient-to-l from-white dark:from-brand-dark to-transparent pointer-events-none z-20 md:hidden" />
+
+                <div className="flex overflow-x-auto no-scrollbar gap-3 md:gap-4 pb-4 -mx-6 px-6 md:mx-0 md:px-0 w-full justify-start md:justify-center scroll-smooth snap-x snap-mandatory">
                   {categoryTabs.map((catKey) => {
                     const details = getCategoryDetails(catKey);
                     const Icon = details.icon;
-                    const scene = sectionScene(catKey, products);
                     const isTabActive = (category || "all").toLowerCase() === catKey.toLowerCase() || (catKey === "posters" && category === "portraits");
 
                     return (
                       <button
                         key={catKey}
-                        data-live-area
-                        aria-pressed={isTabActive}
                         onClick={() => {
                           const params: any = {};
                           if (selectedFranchise) params.franchise = selectedFranchise;
@@ -326,14 +416,23 @@ export function Shop() {
                           setSearchParams(params);
                         }}
                         className={cn(
-                          "relative shrink-0 rounded-2xl px-4 py-3 flex flex-col items-center justify-center gap-1.5 min-w-[8rem] md:min-w-[10rem] transition duration-500 shadow-sm border snap-align-start",
-                          isTabActive ? "bg-brand-dark text-white border-brand-dark scale-105" : "bg-brand-card text-brand-dark/75 border-transparent hover:bg-brand-light hover:text-brand-dark"
+                          "relative shrink-0 rounded-2xl px-4 py-3 flex flex-col items-center justify-center gap-1.5 min-w-[115px] h-[88px] md:min-w-[130px] md:h-[102px] transition-all duration-500 shadow-sm border snap-align-start",
+                          isTabActive
+                            ? selectedFranchise
+                              ? "bg-white text-brand-dark border-white scale-105 shadow-lg shadow-white/15"
+                              : "bg-brand-dark text-white border-brand-dark scale-105 shadow-lg shadow-brand-dark/15"
+                            : selectedFranchise
+                              ? "bg-white/5 text-white/50 border-white/5 hover:bg-white/10 hover:text-white"
+                              : "bg-gray-50/80 text-brand-dark/50 border-gray-100/80 hover:bg-gray-100 hover:text-brand-dark/80"
                         )}
                       >
                         {isTabActive && (
                           <motion.div
                             layoutId="activeCategoryTab"
-                            className="absolute inset-0 -z-10 rounded-2xl bg-brand-dark"
+                            className={cn(
+                              "absolute inset-0 rounded-2xl -z-10",
+                              selectedFranchise ? "bg-white" : "bg-brand-dark"
+                            )}
                             transition={{
                               type: "spring",
                               bounce: 0.15,
@@ -341,32 +440,80 @@ export function Shop() {
                             }}
                           />
                         )}
-                        {scene
-                          ? <Live kind={scene.kind} pictures={scene.pictures.slice(0, scene.kind === "poster" ? 1 : 3)} seed={catKey} className="h-20 w-24 md:h-28 md:w-32" />
-                          : <span className="grid h-20 place-items-center md:h-28"><Icon className={cn("h-10 w-10 md:h-12 md:w-12", isTabActive ? "text-brand-primary" : "text-brand-dark/60")} /></span>}
-                        <div className="relative z-30 text-center w-full px-1">
-                          <span className="block truncate whitespace-nowrap text-sm font-black md:text-base">{details.ar}</span>
+                        <Icon className={cn(
+                          "h-5.5 w-5.5 transition-transform duration-300 group-hover:scale-110",
+                          isTabActive
+                            ? "text-brand-primary"
+                            : selectedFranchise
+                              ? "text-white/35"
+                              : "text-brand-dark/35"
+                        )} />
+                        <div className="text-center w-full px-1">
+                          <span className="block text-[9.5px] md:text-xs font-black uppercase tracking-wider whitespace-nowrap truncate">
+                            {details.en}
+                          </span>
+                          <span className="block text-[8.5px] md:text-[9.5px] font-bold opacity-70 mt-0.5 whitespace-nowrap truncate font-brand">
+                            {details.ar}
+                          </span>
                         </div>
                       </button>
                     );
                   })}
-                </div></div>
+                </div>
               </div>
             </div>
 
-            {/* The ways to build something of your own: bundles and sticker sheets */}
-            {["", "bundles", "stickers"].includes((category || "").toLowerCase()) && (
-              <div className={cn("grid gap-4 md:gap-6", !category && "max-md:order-last lg:grid-cols-2")}>
-                {(category || "").toLowerCase() !== "stickers" && (
-                  <BundlesBanner compact={!category} title="البندلز: بوستر ونوت بوك واستيكرات مع بعض" text="اختار كل قطعة في البندل بنفسك، خطوة بخطوة" action="شوف البندلز" />
-                )}
-                {(category || "").toLowerCase() !== "bundles" && (
-                  <LiveBanner compact={!category} to="/create-your-sheet" live={sectionScene("create-your-sheet", products) as { kind: LiveKind; pictures: string[] } | null} title="مش عايز تتعب في الترتيب؟ اعمل شيتك بنفسك دلوقتي" text="اختار الاستيكرات المفضلة ليك، ورتبها بنفسك أو سيب الترتيب التلقائي يجهزلك الشيت" action="اصنع شيتك الآن" />
-                )}
+            {/* Cutscene Collections / Bundles Special Banner */}
+            {((category || "").toLowerCase() === "bundles" || !category) && (
+              <div className="rounded-3xl bg-gradient-to-r from-purple-950 via-gray-900 to-purple-950 p-6 md:p-8 text-white relative overflow-hidden shadow-xl border border-purple-800/50 my-4">
+                <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                  <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold mb-3">
+                      <Gift className="h-4 w-4" />
+                      CUTSCENE BUNDLES 🎁
+                    </div>
+                    <h3 className="font-brand text-2xl md:text-3xl font-black uppercase tracking-tight italic">
+                      مجموعات البندلات والتوفير الحصري (Starter, Hero, Premium)
+                    </h3>
+                    <p className="text-gray-300 text-xs md:text-sm mt-1">
+                      وفر أكثر وخصص محتويات البندل بنفسك (البوستر، النوتبوك، والاستيكرات) خطوة بخطوة.
+                    </p>
+                  </div>
+                  <Link
+                    to="/bundles"
+                    className="shrink-0 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-3.5 text-xs font-black uppercase tracking-widest text-white hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-lg shadow-purple-600/30"
+                  >
+                    استكشف البندلات وخصص مجموعتك 🎁
+                  </Link>
+                </div>
               </div>
             )}
 
-            {["notebooks", "notebook", "stickers"].includes((category || "").toLowerCase()) && <CuttingTable products={products} />}
+            {/* Create Your Sheet Special Banner */}
+            {((category || "").toLowerCase() === "stickers" || !category) && (
+              <div className="rounded-3xl bg-gradient-to-r from-brand-dark via-gray-900 to-brand-dark p-6 md:p-8 text-white relative overflow-hidden shadow-xl border border-gray-800 my-4">
+                <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                  <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-primary/20 text-brand-primary border border-brand-primary/30 text-xs font-bold mb-3">
+                      <Sparkles className="h-4 w-4" />
+                      جديد Cutscene ✂️
+                    </div>
+                    <h3 className="font-brand text-2xl md:text-3xl font-black uppercase tracking-tight italic">
+                      مش عايز تتعب في الترتيب؟ اعمل شيتك بنفسك دلوقتي!
+                    </h3>
+                    <p className="text-gray-400 text-xs md:text-sm mt-1">
+                      اختار الاستيكرات المفضلـة ليك، ورتبها بنفسك أو سيب نظام الترتيب التلقائي الذكي يجهزلك أروع شيت.
+                    </p>
+                  </div>
+                  <Link
+                    to="/create-your-sheet"
+                    className="shrink-0 rounded-2xl bg-brand-primary px-6 py-3.5 text-xs font-black uppercase tracking-widest text-white hover:bg-brand-light transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-primary/30"
+                  >
+                    اصنع شيتك الآن ✂️
+                  </Link>
+                </div>
+              </div>
+            )}
 
             {/* Notebook Special 1-Week Offer Banner */}
             {((category || "").toLowerCase() === "notebooks" || (category || "").toLowerCase() === "notebook") && (
@@ -375,20 +522,40 @@ export function Shop() {
               </div>
             )}
 
-            {/* Products Grid. Bundles are put together on their own page, so an empty list says nothing here. */}
-            <div hidden={(category || "").toLowerCase() === "bundles" && !filteredProducts.length} className="store-wall grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {/* Products Grid */}
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 pt-4 border-t border-gray-100">
               {filteredProducts.length > 0 ? (
-                filteredProducts.slice(0, shown).map((product, i) => <ProductCard key={product.id} product={product} priority={i < 4} />)
+                filteredProducts.map((product, i) => (
+                  <motion.div
+                    key={product.id}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.3, delay: i * 0.05 }}
+                  >
+                    <ProductCard product={product} priority={i < 4} />
+                  </motion.div>
+                ))
               ) : (
-                <div dir="rtl" className="col-span-full py-12 text-center">
-                  <p className="text-lg font-bold text-brand-dark/80">مفيش منتجات بالاختيارات دي لسه.</p>
-                  <button onClick={() => setSearchParams({})} className="film-button mt-5 bg-brand-dark text-white hover:bg-brand-primary">شيل الاختيارات</button>
+                <div className="col-span-full py-12 text-center text-brand-dark/50">
+                  <p className="text-sm uppercase tracking-widest font-bold">
+                    {category === "portraits"
+                      ? "No posters found in this universe yet."
+                      : "No products found matching these filters."}
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSelectedFranchise(null);
+                      setSearchParams({});
+                    }}
+                    className="mt-4 text-brand-primary hover:underline text-xs font-bold uppercase tracking-widest"
+                  >
+                    {category === "portraits"
+                      ? "Show All Posters"
+                      : "Clear Filters"}
+                  </button>
                 </div>
               )}
             </div>
-            {filteredProducts.length > shown && (
-              <button dir="rtl" onClick={() => setShown(shown + PART)} className="film-button mx-auto justify-center bg-brand-dark text-white hover:bg-brand-primary">شوف كمان <span className="tabular-nums opacity-75">({filteredProducts.length - shown})</span></button>
-            )}
 
             {/* Coming Soon Section */}
             {comingSoonCollections.length > 0 && (
@@ -398,7 +565,7 @@ export function Shop() {
                     initial={{ scale: 0.8, opacity: 0 }}
                     whileInView={{ scale: 1, opacity: 1 }}
                     viewport={{ once: true }}
-                    className="mb-4 flex items-center gap-2 px-4 py-1 rounded-full bg-brand-light/50 text-brand-dark"
+                    className="mb-4 flex items-center gap-2 px-4 py-1 rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20"
                   >
                     <Clapperboard className="h-4 w-4" />
                     <span className="text-[10px] font-black uppercase tracking-[0.3em]">
@@ -406,7 +573,7 @@ export function Shop() {
                     </span>
                   </motion.div>
                   <h2 className="font-brand text-5xl md:text-7xl font-black uppercase tracking-tighter italic text-brand-dark mb-4">
-                    Coming <span className="text-brand-primary">Soon</span>
+                    Coming <span className="text-amber-500">Soon</span>
                   </h2>
                   <div className="h-1 w-24 bg-brand-primary rounded-full mb-6" />
                   <p className="text-brand-dark/40 text-xs md:text-sm uppercase tracking-[0.2em] font-bold max-w-md">
@@ -462,7 +629,7 @@ export function Shop() {
                             <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tighter text-white italic mb-2 drop-shadow-lg">
                               {col.name}
                             </h3>
-                            <p className="text-white/60 text-[10px] uppercase tracking-widest font-bold max-w-xs line-clamp-2 mb-6 hidden group-hover:block transition">
+                            <p className="text-white/60 text-[10px] uppercase tracking-widest font-bold max-w-xs line-clamp-2 mb-6 hidden group-hover:block transition-all">
                               {col.description}
                             </p>
 
@@ -474,10 +641,10 @@ export function Shop() {
                                   duration: 2,
                                   delay: i * 0.1 + 0.5,
                                 }}
-                                className="h-full bg-brand-primary"
+                                className="h-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.8)]"
                               />
                             </div>
-                            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white">
+                            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-500 drop-shadow-md">
                               75% Rendered
                             </span>
                           </div>

@@ -1,22 +1,31 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Check, Loader2, X } from "lucide-react";
-import toast from "react-hot-toast";
-import { ItemContents, ItemPicture, OrderTicket, Steps, egp } from "../components/OrderItems";
-import { normalizeEgyptianPhone } from "../utils/phone";
-import { GOVERNORATES, SHIPPING_RATES } from "../constants/shipping";
-import { useAuth } from "../context/AuthContext";
+import React, { useState, useMemo } from "react";
 import { useCart } from "../context/CartContext";
-import { useSettings } from "../context/SettingsContext";
-import { trackEvent } from "../lib/analytics";
+import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "motion/react";
+import {
+  CheckCircle2,
+  Phone,
+  MapPin,
+  User,
+  Building2,
+  Landmark,
+  Truck,
+  Film,
+  Tag,
+  X,
+  Sparkles,
+  AlertTriangle,
+} from "lucide-react";
+import { CinematicLoader } from "../components/CinematicLoader";
+import toast from "react-hot-toast";
 import { apiFetch } from "../lib/api";
-import { cn } from "../lib/utils";
-
-const EMPTY = { fullName: "", phone: "", governorate: "", city: "", address: "" };
-type Details = typeof EMPTY;
-/** What was typed so far stays for this visit, so a closed tab or a look back at the shop costs nothing. */
-const DRAFT = "cutscene_checkout";
-const draft = (): Partial<Details> => { try { return JSON.parse(sessionStorage.getItem(DRAFT) || "{}"); } catch { return {}; } };
+import { GOVERNORATES, SHIPPING_RATES } from "../constants/shipping";
+import { getDirectDriveLink, getImageUrl } from "../lib/utils";
+import { StickerSheetThumbnail, parseSheetData } from "../components/StickerSheetThumbnail";
+import { trackEvent } from "../lib/analytics";
+import { useEffect } from "react";
+import { useSettings } from "../context/SettingsContext";
 
 export function Checkout() {
   const { settings } = useSettings();
@@ -31,7 +40,6 @@ export function Checkout() {
     selectedFreePoster,
     setSelectedFreePoster,
     clearCart,
-    syncPrices,
   } = useCart();
   const { token, user } = useAuth();
   const navigate = useNavigate();
@@ -62,11 +70,13 @@ export function Checkout() {
     });
   }, [user?.id, items, finalPrice, selectedFreePoster]);
 
-  const [formData, setFormData] = useState<Details>(() => ({ ...EMPTY, fullName: user?.name || "", ...draft() }));
-  const [errors, setErrors] = useState<Partial<Details>>({});
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => { try { sessionStorage.setItem(DRAFT, JSON.stringify(formData)); } catch { /* private window */ } }, [formData]);
-  const set = (field: keyof Details, value: string) => { setFormData((d) => ({ ...d, [field]: value })); setErrors((e) => ({ ...e, [field]: undefined })); };
+  const [formData, setFormData] = useState({
+    fullName: user?.name || "",
+    phone: "",
+    governorate: "",
+    city: "",
+    address: "",
+  });
 
   const [couponCode, setCouponCode] = useState("");
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
@@ -107,6 +117,22 @@ export function Checkout() {
     toast.success("تم إزالة كود الخصم");
   };
 
+  const normalizeEgyptianPhone = (phone: string) => {
+    if (!phone) return "";
+    const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    let cleaned = phone.split('').map(char => {
+      const idx = arabicDigits.indexOf(char);
+      return idx > -1 ? idx.toString() : char;
+    }).join('');
+    cleaned = cleaned.replace(/\D/g, "");
+    if (cleaned.startsWith("20") && cleaned.length === 13) {
+      cleaned = cleaned.substring(2);
+    } else if (cleaned.startsWith("20") && cleaned.length === 12) {
+      cleaned = "0" + cleaned.substring(2);
+    }
+    return cleaned;
+  };
+
   const validatePhone = (phone: string) => {
     const cleaned = normalizeEgyptianPhone(phone);
     return /^01[0125]\d{8}$/.test(cleaned) || /^\d{11}$/.test(cleaned);
@@ -118,15 +144,27 @@ export function Checkout() {
       toast.error("سلة المشتريات فارغة!");
       return;
     }
-    const cleanPhone = normalizeEgyptianPhone(formData.phone), wrong: Partial<Details> = {};
-    if (!formData.fullName.trim()) wrong.fullName = "اكتب اسمك";
-    if (!validatePhone(cleanPhone)) wrong.phone = "اكتب رقم موبايل مصري من 11 رقم";
-    if (!formData.governorate) wrong.governorate = "اختار محافظتك";
-    if (!formData.city.trim()) wrong.city = "اكتب المدينة أو المنطقة";
-    if (!formData.address.trim()) wrong.address = "اكتب الشارع ورقم المبنى";
-    setErrors(wrong);
-    const first = Object.keys(wrong)[0];
-    if (first) { form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus(); return; }
+    if (!formData.fullName.trim()) {
+      toast.error("يرجى إدخال الاسم بالكامل");
+      return;
+    }
+    const cleanPhone = normalizeEgyptianPhone(formData.phone);
+    if (!validatePhone(cleanPhone)) {
+      toast.error("رقم الهاتف يجب أن يتكون من 11 رقم مصري صحيح (مثال: 01018866315)");
+      return;
+    }
+    if (!formData.governorate) {
+      toast.error("يرجى اختيار المحافظة");
+      return;
+    }
+    if (!formData.city.trim()) {
+      toast.error("يرجى إدخال اسم المدينة / المنطقة");
+      return;
+    }
+    if (!formData.address.trim()) {
+      toast.error("يرجى إدخال العنوان بالتفصيل (اسم الشارع ورقم المبنى)");
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -190,7 +228,7 @@ export function Checkout() {
       try {
         localStorage.removeItem("cutscene_free_poster");
       } catch (e) {}
-      try { sessionStorage.removeItem(DRAFT); } catch { /* private window */ }
+      toast.success("تم استلام طلبك بنجاح!");
 
       // Navigate to success page with order details
       navigate("/order-success", {
@@ -198,120 +236,757 @@ export function Checkout() {
           order: {
             id: data.orderId,
             items: successItems,
-            totalAmount: data.totalAmount ?? finalTotal,
-            discountAmount: data.discountAmount ?? discountAmount,
+            totalAmount: finalTotal,
+            discountAmount,
             promoCode: appliedCoupon?.code,
-            customer: formData.fullName.trim(),
-            governorate: formData.governorate,
-            shippingCost,
+            barcodeUrl: data.barcodeUrl,
           },
         },
       });
     } catch (err: any) {
       console.error("Order submission failed:", err);
-      if (err.data?.code === "PRICE_CHANGED") {
-        syncPrices(err.data.prices || []);
-        if (!err.data.couponApplied) applyCoupon(null);
-      }
-      // Anything without a message from the server means the order never reached it.
-      toast.error(err.data?.message || "طلبك لسه ما اتسجلش، مقدرناش نوصل للسيرفر. جرّب تاني بعد شوية.");
+      toast.error(err.message || "حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const gift = (settings?.free_poster_offer_enabled || settings?.eid_offer_enabled) && selectedFreePoster;
-  const pieces = items.reduce((n, i) => n + i.quantity, 0) + (gift ? 1 : 0);
-  const field = (name: keyof Details, label: string, input: (props: any) => React.ReactNode) => (
-    <div>
-      <label htmlFor={name} className="mb-2 block text-base font-bold">{label}</label>
-      {input({ id: name, name, value: formData[name], "aria-invalid": Boolean(errors[name]), "aria-describedby": errors[name] ? `${name}-error` : undefined, onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(name, e.target.value), className: "order-field" })}
-      {errors[name] && <p id={`${name}-error`} className="mt-2 text-sm font-bold text-red-700">{errors[name]}</p>}
-    </div>
-  );
-  const confirm = (className: string) => (
-    <button form="checkout-form" type="submit" disabled={isSubmitting} className={cn("items-center justify-center gap-3 rounded-full bg-brand-primary font-black text-white transition-colors hover:bg-brand-dark disabled:opacity-70", className)}>
-      {isSubmitting ? <><Loader2 className="h-5 w-5 animate-spin" /> بنسجّل الأوردر</> : <>أكّد الأوردر <ArrowLeft className="h-5 w-5" /></>}
-    </button>
-  );
-
-  if (!items.length) return (
-    <div dir="rtl" className="grid min-h-[60vh] place-items-center text-center">
-      <div><h1 className="font-brand text-3xl font-black md:text-5xl">مفيش حاجة في السلة</h1><Link to="/shop" className="mt-8 inline-flex h-14 items-center rounded-full bg-brand-primary px-8 text-base font-black text-white hover:bg-brand-dark">ادخل المتجر</Link></div>
-    </div>
-  );
-
   return (
-    <div dir="rtl" className="space-y-8 pb-24 pt-4 md:space-y-12 md:pt-8 lg:pb-0">
-      <div className="space-y-6 text-center">
-        <Steps at={1} />
-        <h1 className="font-brand text-4xl font-black md:text-6xl">نبعت الأوردر <span className="text-brand-primary">فين؟</span></h1>
-      </div>
+    <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-6 -mb-32 bg-brand-card min-h-screen">
+      <div className="mx-auto max-w-5xl py-12 px-4">
+        <motion.h1
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-12 font-brand text-5xl font-black uppercase tracking-widest text-brand-dark italic text-center"
+        >
+          CHECK<span className="text-brand-primary">OUT</span>
+        </motion.h1>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
-        <form ref={form} onSubmit={handleSubmit} id="checkout-form" noValidate className="space-y-6">
-          <div className="grid gap-5 md:grid-cols-2 md:gap-6">
-            {field("fullName", "الاسم بالكامل", (p) => <input {...p} type="text" autoComplete="name" placeholder="أدخل اسمك بالكامل" />)}
-            {field("phone", "رقم الموبايل", (p) => <input {...p} type="tel" inputMode="numeric" autoComplete="tel" dir="ltr" placeholder="01xxxxxxxxx" className="order-field text-right" onChange={(e) => set("phone", normalizeEgyptianPhone(e.target.value).slice(0, 11))} />)}
-            {field("governorate", "المحافظة", (p) => (
-              <select {...p} autoComplete="address-level1">
-                <option value="">اختر المحافظة</option>
-                {GOVERNORATES.map((gov) => <option key={gov} value={gov}>{gov}{!isFreeShipping && SHIPPING_RATES[gov] ? ` (شحن ${SHIPPING_RATES[gov]} ج.م)` : ""}</option>)}
-              </select>
-            ))}
-            {field("city", "المدينة أو المنطقة", (p) => <input {...p} type="text" autoComplete="address-level2" placeholder="أدخل اسم المدينة" />)}
-          </div>
-          {field("address", "العنوان بالتفصيل", (p) => <textarea {...p} rows={3} autoComplete="street-address" placeholder="الشارع، رقم المبنى، الدور، وأي علامة مميزة" className="order-field resize-none" />)}
-
-          <div className="rounded-3xl bg-brand-light p-5 md:p-6">
-            <h2 className="text-lg font-black">قبل ما تأكد</h2>
-            <p className="mt-2 text-base font-medium leading-relaxed">هنكلمك بعد الأوردر على طول عشان <strong className="font-black">مقدم 150 جنيه</strong> من الإجمالي، وده اللي بيثبّت الحجز. الباقي بتدفعه لما الأوردر يوصلك.</p>
-          </div>
-
-          <div>
-            <h2 className="mb-4 font-brand text-2xl font-black">أوردرك</h2>
-            <ul className="divide-y-2 divide-brand-card rounded-3xl border-2 border-brand-card px-4 md:px-5">
-              {items.map((item) => (
-                <li key={[item.productId, item.size, item.color, item.customText].join("|")} className="py-4">
-                  <div className="flex items-center gap-4">
-                    <ItemPicture item={item} className="h-20 w-16" />
-                    <div className="min-w-0 flex-1"><h3 dir="auto" className="truncate text-base font-black">{item.title}</h3><p className="text-sm font-bold text-brand-dark/70">{item.quantity} × <bdi>{item.size}</bdi>{item.color && <> · <bdi>{item.color}</bdi></>}</p></div>
-                    <p className="shrink-0 text-base font-black tabular-nums">{egp(item.price * item.quantity)}</p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          {/* Left Column: Shipping Form */}
+          <div className="lg:col-span-7">
+            <form
+              onSubmit={handleSubmit}
+              id="checkout-form"
+              className="space-y-8"
+            >
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="rounded-[2.5rem] border border-brand-dark/10 bg-white p-8 md:p-10 shadow-2xl shadow-black/20"
+              >
+                <div className="flex items-center gap-4 mb-10">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-primary text-white shadow-lg shadow-brand-primary/20">
+                    <Truck className="h-7 w-7" />
                   </div>
-                  <ItemContents item={item} />
-                </li>
-              ))}
-              {gift && <li className="flex items-center gap-4 py-4"><ItemPicture item={{ ...selectedFreePoster, productId: "free-eid-poster", image: selectedFreePoster.images?.main || selectedFreePoster.image_main }} className="h-20 w-16" /><h3 dir="auto" className="min-w-0 flex-1 truncate text-base font-black">{selectedFreePoster.title}</h3><p className="shrink-0 text-base font-black text-ink-700">هدية</p></li>}
-            </ul>
+                  <div>
+                    <h2 className="text-2xl font-black uppercase tracking-widest text-brand-dark">
+                      بيانات التوصيل
+                    </h2>
+                    <p className="text-[10px] font-black text-brand-primary uppercase tracking-[0.3em]">
+                      Shipping Details
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-8">
+                  {/* Full Name */}
+                  <div className="group space-y-3">
+                    <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-brand-dark/40 group-focus-within:text-brand-primary transition-colors">
+                      <User className="h-3 w-3" /> الاسم بالكامل
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.fullName}
+                      onChange={(e) =>
+                        setFormData({ ...formData, fullName: e.target.value })
+                      }
+                      className="w-full rounded-2xl border-2 border-brand-dark/5 bg-brand-card p-5 text-brand-dark font-bold focus:border-brand-primary focus:bg-brand-card focus:outline-none transition-all shadow-inner"
+                      placeholder="أدخل اسمك بالكامل"
+                    />
+                  </div>
+
+                  {/* Phone */}
+                  <div className="group space-y-3">
+                    <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-brand-dark/40 group-focus-within:text-brand-primary transition-colors">
+                      <Phone className="h-3 w-3" /> رقم الهاتف (11 رقم)
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      maxLength={15}
+                      value={formData.phone}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const cleaned = normalizeEgyptianPhone(val);
+                        setFormData({
+                          ...formData,
+                          phone: cleaned.slice(0, 11),
+                        });
+                      }}
+                      className="w-full rounded-2xl border-2 border-brand-dark/5 bg-brand-card p-5 text-brand-dark font-bold focus:border-brand-primary focus:bg-brand-card focus:outline-none transition-all shadow-inner text-left tracking-wider"
+                      placeholder="01xxxxxxxxx"
+                    />
+                  </div>
+
+                  {/* City */}
+                  <div className="group space-y-3">
+                    <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-brand-dark/40 group-focus-within:text-brand-primary transition-colors">
+                      <Building2 className="h-3 w-3" /> المدينة
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.city}
+                      onChange={(e) =>
+                        setFormData({ ...formData, city: e.target.value })
+                      }
+                      className="w-full rounded-2xl border-2 border-brand-dark/5 bg-brand-card p-5 text-brand-dark font-bold focus:border-brand-primary focus:bg-brand-card focus:outline-none transition-all shadow-inner"
+                      placeholder="أدخل اسم المدينة"
+                    />
+                  </div>
+
+                  {/* Governorate */}
+                  <div className="group space-y-3">
+                    <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-brand-dark/40 group-focus-within:text-brand-primary transition-colors">
+                      <Landmark className="h-3 w-3" /> المحافظة
+                    </label>
+                    <div className="relative">
+                      <select
+                        required
+                        value={formData.governorate}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            governorate: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-2xl border-2 border-brand-dark/5 bg-brand-card p-5 text-brand-dark font-bold focus:border-brand-primary focus:bg-brand-card focus:outline-none transition-all appearance-none shadow-inner"
+                      >
+                        <option value="">اختر المحافظة</option>
+                        {GOVERNORATES.map((gov) => (
+                          <option key={gov} value={gov}>
+                            {gov}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="pointer-events-none absolute inset-y-0 left-5 flex items-center text-brand-dark/40">
+                        <svg
+                          className="h-5 w-5 fill-current"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Address */}
+                  <div className="group space-y-3">
+                    <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-brand-dark/40 group-focus-within:text-brand-primary transition-colors">
+                      <MapPin className="h-3 w-3" /> العنوان بالتفصيل
+                    </label>
+                    <textarea
+                      required
+                      rows={4}
+                      value={formData.address}
+                      onChange={(e) =>
+                        setFormData({ ...formData, address: e.target.value })
+                      }
+                      className="w-full rounded-2xl border-2 border-brand-dark/5 bg-brand-card p-5 text-brand-dark font-bold focus:border-brand-primary focus:bg-brand-card focus:outline-none transition-all resize-none shadow-inner"
+                      placeholder="أدخل عنوانك بالتفصيل (المدينة، الشارع، رقم المبنى)"
+                    />
+                  </div>
+
+                  {/* Deposit Seriousness Warning Message (رسالة إثبات الجدية) */}
+                  <div className="rounded-2xl bg-amber-500/10 border-2 border-amber-500/30 p-5 flex items-start gap-4 mt-6">
+                    <div className="p-2 bg-amber-500/20 rounded-lg text-amber-600 shrink-0 mt-0.5">
+                      <Sparkles className="h-5 w-5 text-amber-600 animate-pulse" />
+                    </div>
+                    <div className="space-y-1 text-right w-full" style={{ direction: "rtl" }}>
+                      <p className="font-brand text-base font-black text-amber-800">
+                        ملاحظة هامة جداً لإثبات الجدية ⚠️
+                      </p>
+                      <p className="text-xs font-bold leading-relaxed text-slate-700">
+                        سيتم التواصل معكم بعد إتمام الطلب مباشرةً لدفع <span className="text-amber-600 font-extrabold text-sm">مقدم (ديبوزيت) بقيمة 150 جنيه</span> من تكلفة الأوردر الإجمالية وذلك لإثبات جدية الحجز وتأكيد الطلب.
+                      </p>
+                      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-1" style={{ direction: "ltr" }}>
+                        * We will contact you to pay a deposit of 150 EGP from the total order cost to confirm seriousness.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </form>
           </div>
-        </form>
 
-        <aside className="space-y-5 lg:sticky lg:top-28">
-          <OrderTicket name={formData.fullName} place={[formData.governorate, formData.city].filter(Boolean).join("، ")} pieces={pieces} total={finalTotal} />
-
-          <div className="rounded-3xl bg-brand-card p-6">
-            {appliedCoupon ? (
-              <div className="flex items-center gap-3"><Check className="h-5 w-5 text-brand-primary" strokeWidth={3} /><p className="flex-1 text-base font-bold">كود <bdi className="font-black">{appliedCoupon.code}</bdi> شغال</p><button type="button" onClick={handleRemoveCoupon} aria-label="شيل الكود" className="grid h-11 w-11 place-items-center rounded-full bg-white hover:bg-brand-light"><X className="h-4 w-4" /></button></div>
-            ) : (
-              <div className="flex gap-2">
-                <input value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleApplyCoupon(); } }} aria-label="كود الخصم" placeholder="عندك كود خصم؟" className="order-field min-w-0 flex-1 bg-white" />
-                <button type="button" onClick={handleApplyCoupon} disabled={!couponCode.trim() || isValidatingCoupon} className="grid w-24 shrink-0 place-items-center rounded-2xl bg-brand-dark text-base font-black text-white transition-colors hover:bg-brand-primary disabled:bg-white disabled:text-brand-dark/60">{isValidatingCoupon ? <Loader2 className="h-5 w-5 animate-spin" /> : "تفعيل"}</button>
+          {/* Right Column: Order Summary & Coupon */}
+          <div className="lg:col-span-5 space-y-8">
+            {/* Order Items Summary */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="rounded-[2.5rem] border border-brand-dark/5 bg-white p-8 shadow-2xl shadow-black/20"
+            >
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="text-xl font-black uppercase tracking-widest text-brand-dark">
+                  طلبك
+                </h2>
+                <span className="rounded-full bg-brand-primary px-4 py-1 text-[10px] font-black uppercase tracking-widest text-brand-dark animate-pulse">
+                  {items.length + ((settings?.free_poster_offer_enabled || settings?.eid_offer_enabled) && selectedFreePoster ? 1 : 0)} Items
+                </span>
               </div>
-            )}
-            <dl className="mt-6 space-y-3 text-base font-bold">
-              <div className="flex justify-between gap-4"><dt className="text-brand-dark/75">المنتجات</dt><dd className="tabular-nums">{egp(totalPrice)}</dd></div>
-              {discountAmount > 0 && appliedCoupon && <div className="flex justify-between gap-4 text-ink-700"><dt>الخصم</dt><dd className="tabular-nums">- {egp(discountAmount)}</dd></div>}
-              <div className="flex justify-between gap-4"><dt className="text-brand-dark/75">الشحن</dt><dd className="tabular-nums">{isFreeShipping ? "مجاني" : formData.governorate ? egp(shippingCost) : "اختار المحافظة"}</dd></div>
-              <div className="flex items-baseline justify-between gap-4 border-t-2 border-dashed border-brand-dark/20 pt-5"><dt className="text-lg">الإجمالي</dt><dd className="font-brand text-3xl font-black tabular-nums md:text-4xl">{egp(finalTotal)}</dd></div>
-            </dl>
-            {confirm("mt-6 hidden h-16 w-full text-lg lg:flex")}
-          </div>
-        </aside>
-      </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 rounded-t-3xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(27,39,45,0.14)] lg:hidden">
-        <p className="shrink-0 text-xl font-black tabular-nums">{egp(finalTotal)}</p>
-        {confirm("flex h-14 flex-1 text-base")}
+              <div className="space-y-6 max-h-[350px] overflow-y-auto pr-4 custom-scrollbar">
+                {items.map((item) => {
+                  const imageUrl =
+                    typeof item.image === "string"
+                      ? item.image
+                      : (item.image as any)?.main || "";
+                  // Generate a consistent pseudo-random array for the barcode based on the item title
+                  const barcodeLines = Array.from({ length: 18 }).map(
+                    (_, i) => {
+                      const hash =
+                        item.title.charCodeAt(i % item.title.length) || 50;
+                      return {
+                        width: (hash % 3) + 1,
+                        height: 50 + (hash % 50),
+                      };
+                    },
+                  );
+
+                  return (
+                    <div
+                      key={`${item.productId}-${item.size}`}
+                      className="relative flex w-full overflow-hidden rounded-xl bg-[#FDFBF7] border border-[#DCD3C1] text-[#2C2C2C] shadow-sm"
+                    >
+                      {/* Left section (Main Ticket) */}
+                      <div className="flex-1 p-4 border-r-2 border-dashed border-[#C4B9A6] relative flex flex-col justify-between overflow-hidden">
+                        {/* Ticket Cutouts */}
+                        <div className="absolute -top-3 -right-3 h-6 w-6 rounded-full bg-white border border-[#DCD3C1] shadow-inner" />
+                        <div className="absolute -bottom-3 -right-3 h-6 w-6 rounded-full bg-white border border-[#DCD3C1] shadow-inner" />
+
+                        {/* Subtle Paper Texture Overlay */}
+                        <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/paper-fibers.png')]" />
+
+                        <div className="relative z-10">
+                          <div className="flex justify-between items-start mb-2">
+                            <span className="text-[8px] font-black tracking-[0.2em] text-[#8B7E66] uppercase">
+                              Admit One
+                            </span>
+                            <span className="text-[8px] font-black tracking-[0.2em] text-[#8B7E66] uppercase">
+                              Qty {item.quantity}
+                            </span>
+                          </div>
+
+                          <div className="flex gap-3">
+                            {/* Small Image "Stamp" / "Poster" */}
+                            <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-md bg-[#1a1a1a] shadow-[inset_0_2px_10px_rgba(0,0,0,0.8)] flex items-center justify-center p-1.5 transform -rotate-0 border-none">
+                              {/* Spotlight effect */}
+                              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[150%] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/30 via-transparent to-transparent opacity-80 z-0"></div>
+
+                              <div className="relative z-10 w-full h-full bg-black border border-[#111] shadow-[0_4px_10px_rgba(0,0,0,0.9)] overflow-hidden">
+                                <div className="absolute inset-0 border border-white/5 z-20 pointer-events-none"></div>
+                                {item.customText && item.customText.trim().startsWith("{") ? (
+                                  <StickerSheetThumbnail size={item.size}
+                                    customText={item.customText}
+                                    fallbackImage={imageUrl}
+                                    alt={item.title}
+                                    className="w-full h-full"
+                                  />
+                                ) : imageUrl ? (
+                                  <img
+                                    src={getImageUrl(imageUrl, 'w200')}
+                                    alt={item.title}
+                                    className="h-full w-full object-cover"
+                                    referrerPolicy="no-referrer"
+                                  />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center bg-zinc-900 text-zinc-700">
+                                    <Film className="h-4 w-4" />
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex-1">
+                              <h3 className="font-brand text-sm font-black uppercase leading-tight mb-0.5 tracking-tight line-clamp-1">
+                                {item.title}
+                              </h3>
+                              <p className="text-[8px] text-[#8B7E66] uppercase tracking-widest mb-1">
+                                Cinematic Experience
+                              </p>
+
+                              {item.customText && (() => {
+                                let parsedPayload: any = null;
+                                if (item.customText.trim().startsWith('{')) {
+                                  try { parsedPayload = JSON.parse(item.customText); } catch (e) {}
+                                }
+
+                                if (parsedPayload?.isBundle && parsedPayload?.items) {
+                                  return (
+                                    <div className="mt-2 p-2.5 rounded-lg bg-[#FAF7F0] border border-[#E5DDCB] text-right font-sans space-y-2" dir="rtl">
+                                      <p className="text-[10px] font-black text-[#5C4D32] border-b border-[#E5DDCB] pb-1">
+                                        📦 محتويات البندل المختارة بالصور ({parsedPayload.items.length}):
+                                      </p>
+                                      <div className="grid grid-cols-1 gap-1.5">
+                                        {parsedPayload.items.map((sub: any, idx: number) => {
+                                          const subImg = sub.image ? getImageUrl(sub.image, "w200") : "";
+                                          return (
+                                            <div key={idx} className="flex items-center gap-2 bg-white p-1.5 rounded-md border border-[#E5DDCB]/80 shadow-2xs">
+                                              <div className="w-8 h-10 rounded overflow-hidden bg-gray-100 shrink-0 flex items-center justify-center">
+                                                {sub.customTextData ? (
+                                                  <StickerSheetThumbnail
+                                                    customText={sub.customTextData}
+                                                    fallbackImage={sub.image}
+                                                    size={sub.sizeLabel}
+                                                    className="w-full h-full object-cover"
+                                                  />
+                                                ) : subImg ? (
+                                                  <img src={subImg} alt={sub.title} className="w-full h-full object-cover" />
+                                                ) : (
+                                                  <Film className="w-3 h-3 text-gray-400" />
+                                                )}
+                                              </div>
+                                              <div className="min-w-0 flex-1 text-right">
+                                                <span className="text-[9px] font-bold text-[#8B7E66] block leading-tight">
+                                                  {sub.stepTitle || sub.sizeLabel}
+                                                </span>
+                                                <p className="text-[11px] font-bold text-gray-900 truncate">
+                                                  {sub.title}
+                                                </p>
+                                              </div>
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+
+                                if (item.customText.includes("•") || item.customText.includes("محتويات")) {
+                                  return (
+                                    <div className="mt-2 p-2.5 rounded-lg bg-[#FAF7F0] border border-[#E5DDCB] text-right font-sans" dir="rtl">
+                                      <p className="text-[10px] font-black text-[#5C4D32] mb-1">
+                                        📦 محتويات البندل المختارة:
+                                      </p>
+                                      <div className="space-y-1 text-[11px] text-[#4A3E28] font-bold leading-tight">
+                                        {item.customText.split('\n').filter((line: string) => line.trim().startsWith('•')).map((line: string, idx: number) => (
+                                          <p key={idx} className="flex items-start gap-1">
+                                            <span className="text-[#8B7E66] font-extrabold">•</span>
+                                            <span>{line.replace(/^•\s*/, '')}</span>
+                                          </p>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+
+                                if (parseSheetData(item.customText)) {
+                                  return (
+                                    <div className="mt-2 p-2 rounded-lg bg-emerald-50/90 border border-emerald-200 text-right font-sans" dir="rtl">
+                                      <p className="text-[10px] font-bold text-emerald-950 mb-1">
+                                        🏷️ الاستيكرات المحطوطة بالصور:
+                                      </p>
+                                      <div className="flex flex-wrap gap-1">
+                                        {parseSheetData(item.customText)?.placements?.map((p: any, idx: number) => (
+                                          <span key={idx} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white border border-emerald-200 text-emerald-900 text-[9px] font-semibold">
+                                            {p.imageUrl && (
+                                              <img src={getImageUrl(p.imageUrl, "w100")} alt="" className="w-3.5 h-3.5 rounded object-cover" />
+                                            )}
+                                            <span>{p.title || `استيكر ${idx+1}`}</span>
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+
+                                return null;
+                              })()}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="relative z-10 flex justify-between items-end mt-2">
+                          <div className="flex gap-3">
+                            <div>
+                              <p className="text-[8px] text-[#8B7E66] uppercase tracking-widest mb-0.5">
+                                Seat
+                              </p>
+                              <p className="font-mono text-xs font-black">
+                                {item.size}
+                              </p>
+                            </div>
+                            {item.color && (
+                              <div>
+                                <p className="text-[8px] text-[#8B7E66] uppercase tracking-widest mb-0.5">
+                                  Cast
+                                </p>
+                                <p className="font-mono text-xs font-black">
+                                  {item.color}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+
+                          {item.customText && (
+                            parseSheetData(item.customText) ? (
+                              <div className="text-right">
+                                <p className="text-[8px] text-emerald-600 font-black uppercase tracking-widest mb-0.5">
+                                  الاستيكرات
+                                </p>
+                                <p className="font-mono text-[10px] font-bold text-emerald-600">
+                                  {parseSheetData(item.customText)?.placements?.length || 0} استيكر
+                                </p>
+                              </div>
+                            ) : item.customText.includes("•") || item.customText.includes("محتويات") ? (
+                              <div className="text-right">
+                                <p className="text-[8px] text-purple-600 font-black uppercase tracking-widest mb-0.5">
+                                  بندل مخصص
+                                </p>
+                                <p className="font-mono text-[10px] font-bold text-purple-700">
+                                  مكتمل ✔
+                                </p>
+                              </div>
+                            ) : (
+                              <div className="text-right">
+                                <p className="text-[8px] text-[#8B7E66] uppercase tracking-widest mb-0.5">
+                                  Credit
+                                </p>
+                                <p className="font-mono text-[9px] font-bold text-brand-primary truncate max-w-[80px]">
+                                  "{item.customText}"
+                                </p>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Right section (Stub) */}
+                      <div className="w-24 bg-[#F5F1E9] p-3 flex flex-col justify-between items-center relative overflow-hidden">
+                        {/* Subtle Paper Texture Overlay */}
+                        <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/paper-fibers.png')]" />
+
+                        <div className="text-center w-full relative z-10">
+                          <p className="text-[8px] font-black tracking-widest text-[#8B7E66] uppercase mb-1">
+                            Price
+                          </p>
+                          <p className="font-mono text-xs font-black text-[#1A1A1A]">
+                            {(item.price * item.quantity).toLocaleString(
+                              "ar-EG",
+                            )}{" "}
+                            ج.م
+                          </p>
+                        </div>
+
+                        {/* CSS Barcode */}
+                        <div className="w-full mt-3 flex items-end justify-center gap-[1px] opacity-70 h-12 relative z-10">
+                          {barcodeLines.map((line, i) => (
+                            <div
+                              key={i}
+                              className="bg-[#1A1A1A]"
+                              style={{
+                                width: `${line.width}px`,
+                                height: `${line.height}%`,
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <p className="font-mono text-[6px] tracking-widest mt-1 text-[#8B7E66] relative z-10">
+                          {item.productId.substring(0, 8).toUpperCase()}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Render selected free poster item if present (either Eid offer or poster offer) */}
+                {(settings?.free_poster_offer_enabled || settings?.eid_offer_enabled) && selectedFreePoster && (() => {
+                  const imageUrl = selectedFreePoster.images?.main || selectedFreePoster.image_main || "";
+                  const barcodeLines = Array.from({ length: 18 }).map(
+                    (_, i) => {
+                      const hash = selectedFreePoster.title.charCodeAt(i % selectedFreePoster.title.length) || 50;
+                      return {
+                        width: (hash % 3) + 1,
+                        height: 50 + (hash % 50),
+                      };
+                    },
+                  );
+                  return (
+                    <div
+                      key="free-poster-ticket"
+                      className="relative flex w-full overflow-hidden rounded-xl bg-[#f0fbf6] border-2 border-emerald-500/30 text-[#2C2C2C] shadow-sm animate-pulse"
+                    >
+                      {/* Left section (Main Ticket) */}
+                      <div className="flex-1 p-4 border-r-2 border-dashed border-emerald-300 relative flex flex-col justify-between overflow-hidden">
+                        {/* Ticket Cutouts */}
+                        <div className="absolute -top-3 -right-3 h-6 w-6 rounded-full bg-[#f0fbf6] border border-[#a7f3d0] shadow-inner" />
+                        <div className="absolute -bottom-3 -right-3 h-6 w-6 rounded-full bg-[#f0fbf6] border border-[#a7f3d0] shadow-inner" />
+
+                        {/* Subtle Paper Texture Overlay */}
+                        <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/paper-fibers.png')]" />
+
+                        <div className="relative z-10">
+                          <div className="flex justify-between items-start mb-2">
+                            <span className="text-[8px] font-black tracking-[0.2em] text-[#047857] uppercase flex items-center gap-1">
+                              🎁 FREE GIFT / هدية مجانية
+                            </span>
+                            <span className="text-[8px] font-black tracking-[0.2em] text-[#047857] uppercase">
+                              Qty 1
+                            </span>
+                          </div>
+
+                          <div className="flex gap-3">
+                            {/* Small Image "Stamp" / "Poster" */}
+                            <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-md bg-[#1a1a1a] shadow-[inset_0_2px_10px_rgba(0,0,0,0.8)] flex items-center justify-center p-1.5 transform -rotate-0 border-none">
+                              {/* Spotlight effect */}
+                              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[150%] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/30 via-transparent to-transparent opacity-80 z-0"></div>
+
+                              <div className="relative z-10 w-full h-full bg-black border border-[#111] shadow-[0_4px_10px_rgba(0,0,0,0.9)] overflow-hidden">
+                                <div className="absolute inset-0 border border-white/5 z-20 pointer-events-none"></div>
+                                {imageUrl ? (
+                                  <img
+                                    src={getImageUrl(imageUrl, 'w200')}
+                                    alt={selectedFreePoster.title}
+                                    className="h-full w-full object-cover"
+                                    referrerPolicy="no-referrer"
+                                  />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center bg-zinc-900 text-zinc-700">
+                                    <Film className="h-4 w-4" />
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex-1">
+                              <h3 className="font-brand text-sm font-black uppercase leading-tight mb-0.5 tracking-tight line-clamp-1 text-emerald-900">
+                                {selectedFreePoster.title}
+                              </h3>
+                              <p className="text-[8px] text-[#047857] uppercase tracking-widest mb-2">
+                                FREE CINEMATIC POSTER
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="relative z-10 flex justify-between items-end mt-2">
+                          <div className="flex gap-3">
+                            <div>
+                              <p className="text-[8px] text-[#047857] uppercase tracking-widest mb-0.5">
+                                Size / المقاس
+                              </p>
+                              <p className="font-mono text-xs font-black text-emerald-800">
+                                Standard (20x30)
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="text-right">
+                            <p className="text-[8px] text-[#047857] uppercase tracking-widest mb-0.5">
+                              Offer / العرض
+                            </p>
+                            <p className="font-mono text-[9px] font-black text-emerald-600">
+                              {settings?.eid_offer_enabled ? "العيد الكبير 🌙" : "Free Poster 🎁"}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right section (Stub) */}
+                      <div className="w-24 bg-[#e6fbf1] p-3 flex flex-col justify-between items-center relative overflow-hidden">
+                        {/* Subtle Paper Texture Overlay */}
+                        <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/paper-fibers.png')]" />
+
+                        <div className="text-center w-full relative z-10">
+                          <p className="text-[8px] font-black tracking-widest text-[#047857] uppercase mb-1">
+                            Price / السعر
+                          </p>
+                          <p className="font-brand text-sm font-black text-[#047857]">
+                            مجاني
+                          </p>
+                        </div>
+
+                        {/* CSS Barcode */}
+                        <div className="w-full mt-3 flex items-end justify-center gap-[1px] opacity-70 h-12 relative z-10">
+                          {barcodeLines.map((line, i) => (
+                            <div
+                              key={i}
+                              className="bg-[#047857]"
+                              style={{
+                                width: `${line.width}px`,
+                                height: `${line.height}%`,
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <p className="font-mono text-[5px] tracking-widest mt-1 text-[#047857] relative z-10 font-bold">
+                          FREEGIFT
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            </motion.div>
+
+            {/* Coupon Code Section */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1 }}
+              className="rounded-[2.5rem] border border-brand-dark/5 bg-white p-8 shadow-2xl shadow-black/20"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary/20 text-brand-dark">
+                  <Tag className="h-5 w-5" />
+                </div>
+                <h2 className="text-lg font-black uppercase tracking-widest text-brand-dark">
+                  كود الخصم
+                </h2>
+              </div>
+
+              {appliedCoupon ? (
+                <div className="flex items-center justify-between bg-brand-primary/10 border border-brand-primary/20 rounded-2xl p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-primary text-brand-dark shadow-sm">
+                      <CheckCircle2 className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-black text-brand-dark uppercase tracking-wider">
+                        {appliedCoupon.code}
+                      </p>
+                      <p className="text-[10px] font-bold text-brand-primary uppercase tracking-widest">
+                        تم تفعيل الخصم بنجاح
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className="text-brand-dark/40 hover:text-red-500 transition-colors p-2 bg-white rounded-full shadow-sm"
+                    title="إزالة الكود"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    value={couponCode}
+                    onChange={(e) =>
+                      setCouponCode(e.target.value.toUpperCase())
+                    }
+                    placeholder="أدخل كود الخصم هنا"
+                    className="flex-1 rounded-2xl border-2 border-brand-dark/5 bg-brand-card px-5 py-4 text-sm font-bold text-brand-dark uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal focus:border-brand-primary focus:bg-brand-card focus:outline-none transition-all shadow-inner w-full"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    disabled={!couponCode.trim() || isValidatingCoupon}
+                    className="flex items-center justify-center rounded-2xl bg-brand-dark px-8 py-4 text-xs font-black uppercase tracking-[0.2em] text-white transition-all hover:bg-brand-primary hover:text-brand-dark disabled:opacity-50 shadow-lg w-full sm:w-auto"
+                  >
+                    {isValidatingCoupon ? (
+                      <CinematicLoader size="sm" />
+                    ) : (
+                      "تفعيل"
+                    )}
+                  </button>
+                </div>
+              )}
+            </motion.div>
+
+            {/* Totals Summary */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+              className="rounded-[2.5rem] border border-brand-dark/5 bg-white p-10 shadow-2xl shadow-black/20"
+            >
+              <div className="space-y-5 mb-10">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-brand-dark/40">
+                    Subtotal
+                  </span>
+                  <span className="text-base font-black text-brand-dark">
+                    {totalPrice.toLocaleString("ar-EG")} ج.م
+                  </span>
+                </div>
+
+                {discountAmount > 0 && appliedCoupon && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    className="flex items-center justify-between text-brand-primary"
+                  >
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em]">
+                      Discount ({appliedCoupon.code})
+                    </span>
+                    <span className="text-base font-black">
+                      -{discountAmount.toLocaleString("ar-EG")} ج.م
+                    </span>
+                  </motion.div>
+                )}
+
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-brand-dark/40">
+                    Shipping
+                  </span>
+                  <span
+                    className={`text-base font-black ${isFreeShipping ? "text-brand-primary" : "text-brand-dark"}`}
+                  >
+                    {isFreeShipping
+                      ? "FREE"
+                      : `${shippingCost.toLocaleString("ar-EG")} ج.م`}
+                  </span>
+                </div>
+
+                <div className="pt-8 mt-4 border-t-2 border-brand-dark/5">
+                  <div className="flex items-end justify-between">
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-[0.4em] text-brand-dark/30 mb-2">
+                        Total Payable
+                      </p>
+                      <p className="font-brand text-5xl font-black text-brand-dark italic leading-none">
+                        {finalTotal.toLocaleString("ar-EG")}{" "}
+                        <span className="text-xl not-italic text-brand-primary">
+                          ج.م
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                form="checkout-form"
+                type="submit"
+                disabled={
+                  isSubmitting || items.length === 0 || !formData.governorate
+                }
+                className="group relative flex w-full items-center justify-center gap-4 overflow-hidden rounded-2xl bg-brand-primary py-7 text-sm font-black uppercase tracking-[0.4em] text-brand-dark transition-all hover:bg-brand-primary hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 shadow-2xl shadow-brand-primary/20"
+              >
+                <div className="absolute inset-0 bg-brand-dark/5 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+                {isSubmitting ? (
+                  <CinematicLoader size="sm" />
+                ) : (
+                  <>
+                    <span>Confirm Order</span>
+                    <CheckCircle2 className="h-6 w-6" />
+                  </>
+                )}
+              </button>
+
+              <div className="mt-4 rounded-xl bg-amber-500/5 border border-amber-500/20 p-4 text-center">
+                <p className="text-xs font-bold text-amber-800 leading-relaxed max-w-sm mx-auto flex items-center justify-center gap-1.5" style={{ direction: "rtl" }}>
+                  <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                  <span>تنبيه: سيطلب منكم دفع ديبوزيت بقيمة <span className="font-extrabold text-[#d97706] text-sm">150 جنيه</span> لإثبات الجدية وتأكيد الأوردر بعد تقديم الطلب.</span>
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
       </div>
     </div>
   );

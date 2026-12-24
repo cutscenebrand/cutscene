@@ -11,7 +11,7 @@ export const getProducts = async (req: Request, res: Response) => {
       SELECT p.*, c.name as collection_name, c.poster_url as collection_poster, c.spotify_url as collection_spotify_url, c.status as collection_status, c.category as collection_category
       FROM products p
       LEFT JOIN collections c ON p.collection_id = c.id
-      WHERE p.is_hidden = 0 AND p.id NOT LIKE 'bundle-%'
+      WHERE p.is_hidden = 0
       ORDER BY p.created_at DESC
     `);
     const products = result.rows.map(row => ({

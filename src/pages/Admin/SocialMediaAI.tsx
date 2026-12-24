@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { Page, Tabs } from "./ui";
 import { useAuth } from "../../context/AuthContext";
 import { 
   Sparkles, 
@@ -99,7 +98,7 @@ export function SocialMediaAI() {
   const [activeTab, setActiveTab] = useState<"generator" | "backlog">("generator");
   
   // Form input states
-  const [theme, setTheme] = useState("تخفيضات عيد الفطر - عرض العيد الكبير");
+  const [theme, setTheme] = useState("تخفيضات عيد الفطر - عرض العيد الكبير 🎬✨");
   const [durationDays, setDurationDays] = useState(5);
   const [postFormat, setPostFormat] = useState<"mixed" | "single" | "carousel">("carousel");
   const [products, setProducts] = useState<Product[]>([]);
@@ -171,7 +170,7 @@ export function SocialMediaAI() {
               title: "Fight Club Hoodie Teaser",
               platform: "Instagram",
               plan_date: new Date().toISOString().split('T')[0],
-              caption: "الكل بيتكلم عن القواعد.. بس إحنا كسرناها!\n\nأول قاعدة في نادي السينما: متفوتش هودي Fight Club المميز من كوت سين. مصنوع من أنعم قطن مصري 100% عشان تعيش دور البطل بجد. متوفر دلوقتي بكميات محدودة جداً!\n\n#Cutscene #FightClub #WearCinema #CairoFashion",
+              caption: "الكل بيتكلم عن القواعد.. بس إحنا كسرناها! 🥊🎬\n\nأول قاعدة في نادي السينما: متفوتش هودي Fight Club المميز من كوت سين. مصنوع من أنعم قطن مصري 100% عشان تعيش دور البطل بجد. متوفر دلوقتي بكميات محدودة جداً!\n\n#Cutscene #FightClub #WearCinema #CairoFashion",
               prompt: "A close-up premium merchandise photo of a dark heavy cotton black hoodie with minimalist typewriter font print 'Fight Club' and soap graphic on the center chest, moody vintage movie style lighting",
               image_url: "https://picsum.photos/seed/lookbook1/800/800",
               status: "scheduled"
@@ -181,7 +180,7 @@ export function SocialMediaAI() {
               title: "Interstellar Space Vibe Post",
               platform: "Facebook",
               plan_date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
-              caption: "هودي Interstellar مش مجرد قطعة لبس، ده رحلة في الفضاء الخارجي!\n\nالخامة تقيلة ومريحة جداً، وضد الوبر عشان تعيش معاك في كل المجرات والسنوات الضوئية. اطلبها دلوقتي واستعد لأكبر مغامرة سينمائية للتوصيل لجميع محافظات مصر.\n\n#Interstellar #CinemaVibe #CairoApparel #EgyptianDesigns",
+              caption: "هودي Interstellar مش مجرد قطعة لبس، ده رحلة في الفضاء الخارجي! 🌌🛰️\n\nالخامة تقيلة ومريحة جداً، وضد الوبر عشان تعيش معاك في كل المجرات والسنوات الضوئية. اطلبها دلوقتي واستعد لأكبر مغامرة سينمائية للتوصيل لجميع محافظات مصر.\n\n#Interstellar #CinemaVibe #CairoApparel #EgyptianDesigns",
               prompt: "An elegant lookbook photography of a cinematic modern heavyweight navy blue hoodie with wormhole galaxy aesthetics, professional high-end advertising style",
               image_url: "https://picsum.photos/seed/lookbookspace/800/800",
               status: "draft"
@@ -217,7 +216,7 @@ export function SocialMediaAI() {
     try {
       // Find titles of selected products to provide proper context to Gemini
       const selectedProducts = products.filter(p => selectedProductIds.includes(p.id));
-      const productsInfo = selectedProducts.map(p => `• Product ID: "${p.id}" | Name: "${p.title}" | Price: ${p.price} ج.م | Image: ${p.image_main || ''}`).join("\n");
+      const productsInfo = selectedProducts.map(p => `• Product ID: "${p.id}" | Name: "${p.title}" | Price: ${p.price} EGP | Image: ${p.image_main || ''}`).join("\n");
       
       const payload = {
         theme,
@@ -244,14 +243,14 @@ export function SocialMediaAI() {
         }));
 
         setGeneratedPlan({ ...res, days: processedDays });
-        toast.success(" AI Brand Strategist generated your new campaign successfully!");
+        toast.success("🧠 AI Brand Strategist generated your new campaign successfully!");
       } else {
         throw new Error(res?.message || "Invalid response format from server");
       }
     } catch (err: any) {
       console.error("AI Generation error:", err);
       // Creative offline generator mock as fail-safe backstop
-      toast.loading("تم تشغيل وضع العرض التجريبي الإبداعي لضمان العمل بكفاءة..", { duration: 3000 });
+      toast.loading("تم تشغيل وضع العرض التجريبي الإبداعي لضمان العمل بكفاءة.. ✨", { duration: 3000 });
       setTimeout(() => {
         const selectedProds = products.filter(p => selectedProductIds.includes(p.id));
         const defaultProd = selectedProds[0] || products[0] || { id: "p1", title: "Interstellar Hoodie", price: 1290, image_main: "https://picsum.photos/seed/hoodie1/800/800" };
@@ -274,11 +273,11 @@ export function SocialMediaAI() {
             ];
 
             const captions = [
-              `اللوك الجديد للعيد وصل!\n\nجاهزين لكل خروجات العيد بستايل سينمائي يخطف الأنظار؟ هوديات تيشيرتات كوت سين مجهزة بالكامل من أنعم قطن مصري ممتاز.\n\nتوصيل سريع لكل مكان بمصر بضمان الجودة والوبر وضد الانكماش. احجز دلوقتي عشان تكون جاهز!\n\n${theme}\n\n #CutsceneStore #CinemaLover #EgyptianMade`,
-              `أدق التفاصيل بتفرق دايماً، كأنك مخرج سينمائي بيصور فيلمه الملحمي!\n\nبنهتم بكل خيط، هودياتنا مصنوعة من أفخم الخامات ضد الوبار عشان تعيش معاك سنين. تلبسها طول اليوم وتتحرك براحتك.\n\nمنشن لصاحبك اللي بيحب التفاصيل المورقة وقولوله العرض شغال!\n\n اطلب دلوقتي بنقرة واحدة من اللينك فالبايو!`,
-              `عيش كأنك بطل فيلمك المفضل دايماً\n\nكوليكشن الأفلام من كوت سين بيجمع جودة الصناعة المصرية العالية مع روعة التصميم الفني المستوحى من كلاسيكيات السينما العالمية.\n\nلو حابب ديزاين مخصص لفيلمك المفضل تواصل معانا وهنعملهولك كاستوم بالكامل!\n\n#WearYourMovie #CinematicLifestyle #EgyptStyles`,
-              `العرض سري دايماً للرواد الحقيقيين!\n\nكوبون خصم خاص بالافتتاح وموسم العيد فعال لفترة محدودة جداً. استخدم كود EID-OFFER واستمتع بخصم إضافي مع خدمة توصيل مجانية للطلبات بأكثر من 1500 جنيه.\n\nاكتشف المجموعة بالكامل في المتجر الآن!`,
-              `السينما اختيار.. واللبس برضه اختيار ذكي!\n\nشاركنا في الكومنتات إيه أكتر فيلم نفسك تشوف ليه هودي جديد بالمتجر الأسبوع اللي جاي!\n\n#مسابقة_كوت_سين #CinemaChallenge`
+              `اللوك الجديد للعيد وصل! 🎬✨\n\nجاهزين لكل خروجات العيد بستايل سينمائي يخطف الأنظار؟ هوديات تيشيرتات كوت سين مجهزة بالكامل من أنعم قطن مصري ممتاز.\n\nتوصيل سريع لكل مكان بمصر بضمان الجودة والوبر وضد الانكماش. احجز دلوقتي عشان تكون جاهز!\n\n${theme}\n\n🎬🍿 #CutsceneStore #CinemaLover #EgyptianMade`,
+              `أدق التفاصيل بتفرق دايماً، كأنك مخرج سينمائي بيصور فيلمه الملحمي! 🧶🎥\n\nبنهتم بكل خيط، هودياتنا مصنوعة من أفخم الخامات ضد الوبار عشان تعيش معاك سنين. تلبسها طول اليوم وتتحرك براحتك.\n\nمنشن لصاحبك اللي بيحب التفاصيل المورقة وقولوله العرض شغال!\n\n🛒 اطلب دلوقتي بنقرة واحدة من اللينك فالبايو!`,
+              `عيش كأنك بطل فيلمك المفضل دايماً ✨🎬\n\nكوليكشن الأفلام من كوت سين بيجمع جودة الصناعة المصرية العالية مع روعة التصميم الفني المستوحى من كلاسيكيات السينما العالمية.\n\nلو حابب ديزاين مخصص لفيلمك المفضل تواصل معانا وهنعملهولك كاستوم بالكامل!\n\n#WearYourMovie #CinematicLifestyle #EgyptStyles`,
+              `العرض سري دايماً للرواد الحقيقيين! 🔒🎟️\n\nكوبون خصم خاص بالافتتاح وموسم العيد فعال لفترة محدودة جداً. استخدم كود EID-OFFER واستمتع بخصم إضافي مع خدمة توصيل مجانية للطلبات بأكثر من 1500 جنيه.\n\nاكتشف المجموعة بالكامل في المتجر الآن!`,
+              `السينما اختيار.. واللبس برضه اختيار ذكي! 🍿🎬\n\nشاركنا في الكومنتات إيه أكتر فيلم نفسك تشوف ليه هودي جديد بالمتجر الأسبوع اللي جاي!\n\n#مسابقة_كوت_سين #CinemaChallenge`
             ];
 
             const slides: CarouselSlide[] = [
@@ -341,7 +340,7 @@ export function SocialMediaAI() {
         };
         setGeneratedPlan(mockPlan);
         toast.dismiss();
-        toast.success(" Generated a complete campaign schedule with multi-slide carousels!");
+        toast.success("✨ Generated a complete campaign schedule with multi-slide carousels!");
       }, 1200);
     } finally {
       setIsGeneratingPlan(false);
@@ -351,7 +350,7 @@ export function SocialMediaAI() {
   // Copy prompt helper
   function handleCopyPrompt(text: string) {
     navigator.clipboard.writeText(text);
-    toast.success("تم نسخ البرومبت بنجاح!");
+    toast.success("تم نسخ البرومبت بنجاح! 📋✨");
   }
 
   // Generate an individual slide image inside carousel
@@ -377,7 +376,7 @@ export function SocialMediaAI() {
         day.carouselSlides[slideIndex].generatedImageUrl = res.imageUrl;
         day.carouselSlides[slideIndex].isGeneratingImage = false;
         setGeneratedPlan({ ...dPlan });
-        toast.success(` تم توليد صورة الشريحة ${slideIndex + 1} بنجاح!`);
+        toast.success(`🌅 تم توليد صورة الشريحة ${slideIndex + 1} بنجاح!`);
       } else {
         throw new Error("No image returned");
       }
@@ -400,13 +399,13 @@ export function SocialMediaAI() {
     slide.recommendedProductTitle = product.title;
     slide.recommendedProductId = product.id;
     slide.recommendedProductImageUrl = product.image_main;
-    slide.imageGenerationPrompt = `Photorealistic 35mm film style photoshoot featuring the Cutscene store product '${product.title}' (Price: ${product.price} ج.م), high fashion lookbook photography with cinematic neon studio lighting, 8k resolution.`;
+    slide.imageGenerationPrompt = `Photorealistic 35mm film style photoshoot featuring the Cutscene store product '${product.title}' (Price: ${product.price} EGP), high fashion lookbook photography with cinematic neon studio lighting, 8k resolution.`;
     if (product.image_main) {
       slide.generatedImageUrl = product.image_main;
     }
 
     setGeneratedPlan({ ...dPlan });
-    toast.success(`تم ربط المنتج "${product.title}" بالشريحة ${slideIndex + 1} بنجاح!`);
+    toast.success(`تم ربط المنتج "${product.title}" بالشريحة ${slideIndex + 1} بنجاح! 🛍️`);
   }
 
   // Generate an individual day's image with Gemini
@@ -432,7 +431,7 @@ export function SocialMediaAI() {
         dPlan.days[dayIndex].generatedImageUrl = res.imageUrl;
         dPlan.days[dayIndex].isGeneratingImage = false;
         setGeneratedPlan(dPlan);
-        toast.success(` Visual mockup created successfully for Day ${dayIndex + 1}!`);
+        toast.success(`🌅 Visual mockup created successfully for Day ${dayIndex + 1}!`);
       } else {
         throw new Error("No image URL returned from server");
       }
@@ -483,7 +482,7 @@ export function SocialMediaAI() {
       setSavedPosts(updatedBacklog);
       localStorage.setItem("cutscene_social_posts", JSON.stringify(updatedBacklog));
       
-      toast.success(` Day ${day.dayNumber} plan has been permanently saved inside the store database!`);
+      toast.success(`💾 Day ${day.dayNumber} plan has been permanently saved inside the store database!`);
     } catch (err) {
       console.error("Failed to save social post:", err);
       // Fallback local save anyway
@@ -500,7 +499,7 @@ export function SocialMediaAI() {
       const updatedBacklog = [newPost, ...savedPosts];
       setSavedPosts(updatedBacklog);
       localStorage.setItem("cutscene_social_posts", JSON.stringify(updatedBacklog));
-      toast.success(" Day saved successfully with local persistence.");
+      toast.success("💾 Day saved successfully with local persistence.");
     }
   }
 
@@ -545,7 +544,7 @@ export function SocialMediaAI() {
       localStorage.setItem("cutscene_social_posts", JSON.stringify(updatedBacklog));
 
       toast.dismiss();
-      toast.success(" Campaign strategy, graphics, and schedules saved completely inside the store!");
+      toast.success("🎬 Campaign strategy, graphics, and schedules saved completely inside the store!");
       setActiveTab("backlog");
     } catch (err) {
       console.error(err);
@@ -602,43 +601,86 @@ export function SocialMediaAI() {
   }
 
   return (
-    <Page title="خطة البوستات" note="بوستات بالمصري من منتجاتك، تتحفظ هنا لحد ما تنزّلها">
-      <Tabs<typeof activeTab> at={activeTab} set={(id) => { setActiveTab(id); if (id === "backlog") loadBacklog(); }} tabs={[{ id: "generator", label: "خطة جديدة" }, { id: "backlog", label: "المحفوظ", count: savedPosts.length }]} />
+    <div className="space-y-8 bg-white min-h-screen text-brand-dark p-2 animate-fade-in">
+      
+      {/* Cinematic Header Block */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-gray-900 to-slate-800 text-white rounded-3xl p-6 md:p-8 shadow-sm">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <span className="p-1 px-3 bg-brand-primary text-white text-[10px] font-bold uppercase tracking-widest rounded-full">AI Executive Producer</span>
+            <span className="h-2 w-2 rounded-full bg-indigo-400 animate-ping"></span>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-black italic uppercase tracking-wider font-brand flex items-center gap-3">
+            <Sparkles className="h-6 w-6 text-brand-primary animate-pulse" />
+            Social Media AI Director
+          </h1>
+          <p className="text-sm text-gray-300 font-sans max-w-xl">
+            نظام إدارة وابتكار تسويقي متكامل بالذكاء الاصطناعي مبرمج لمتجرك بالكامل. يضع الخطط، يكتب المحتوى باللهجة المصرية، ويولد صور عروض حية ومmockups تعيش ببيئة المتجر تماماً.
+          </p>
+        </div>
+        <div className="flex bg-white/10 backdrop-blur-md p-1.5 rounded-2xl border border-white/10 w-full md:w-auto">
+          <button
+            onClick={() => setActiveTab("generator")}
+            className={`flex-1 md:flex-initial px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${
+              activeTab === "generator" 
+                ? "bg-white text-gray-950 shadow-sm" 
+                : "text-white/70 hover:text-white"
+            }`}
+          >
+            <Megaphone className="h-3.5 w-3.5" />
+            توليد خطة ذكية
+          </button>
+          <button
+            onClick={() => {
+              setActiveTab("backlog");
+              loadBacklog();
+            }}
+            className={`flex-1 md:flex-initial px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${
+              activeTab === "backlog" 
+                ? "bg-white text-gray-950 shadow-sm" 
+                : "text-white/70 hover:text-white"
+            }`}
+          >
+            <Calendar className="h-3.5 w-3.5" />
+            مخزن المنشورات ({savedPosts.length})
+          </button>
+        </div>
+      </div>
 
       {activeTab === "generator" ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Controls Panel */}
-          <div className="lg:col-span-4 bg-brand-card border border-brand-card rounded-3xl p-6 space-y-6">
-            <h2 className="text-base font-bold text-brand-dark flex items-center justify-between">
-              <span>الخطة</span>
+          <div className="lg:col-span-4 bg-gray-50 border border-gray-200 rounded-3xl p-6 space-y-6">
+            <h2 className="text-base font-bold uppercase tracking-wider text-brand-dark flex items-center justify-between">
+              <span>إعدادات الحملة الإعلانية</span>
               <Sparkle className="h-4 w-4 text-brand-primary" />
             </h2>
-            <hr className="border-brand-card" />
+            <hr className="border-gray-200" />
             
             {/* Theme field */}
             <div className="space-y-2">
-              <label className="text-sm font-bold text-brand-dark/75 block">موضوع الحملة الرئيسي / العرض</label>
+              <label className="text-xs font-bold uppercase tracking-wider text-brand-dark/60 block">موضوع الحملة الرئيسي / العرض</label>
               <textarea
                 value={theme}
                 onChange={(e) => setTheme(e.target.value)}
                 placeholder="مثال: خصومات عيد الفطر، كوليكشن الهودي الجديد، إلخ"
-                className="w-full bg-white border border-brand-card rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent transition-colors min-h-[80px]"
+                className="w-full bg-white border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent transition-all min-h-[80px]"
               />
             </div>
 
             {/* Duration select */}
             <div className="space-y-2">
-              <label className="text-sm font-bold text-brand-dark/75 block">مدة الحملة التسويقية (بالأيام)</label>
+              <label className="text-xs font-bold uppercase tracking-wider text-brand-dark/60 block">مدة الحملة التسويقية (بالأيام)</label>
               <div className="grid grid-cols-3 gap-2">
                 {[3, 5, 7].map((days) => (
                   <button
                     key={days}
                     type="button"
                     onClick={() => setDurationDays(days)}
-                    className={`p-3 rounded-xl border text-sm font-bold transition-colors ${
+                    className={`p-3 rounded-xl border text-xs font-bold transition-all ${
                       durationDays === days 
-                        ? "bg-brand-primary border-brand-primary text-white" 
-                        : "bg-white border-brand-card text-brand-dark/70 hover:bg-brand-card"
+                        ? "bg-brand-primary border-brand-primary text-white shadow-sm" 
+                        : "bg-white border-gray-200 text-brand-dark/70 hover:bg-gray-100"
                     }`}
                   >
                     {days} أيام
@@ -649,15 +691,15 @@ export function SocialMediaAI() {
 
             {/* Format selection */}
             <div className="space-y-2">
-              <label className="text-sm font-bold text-brand-dark/75 block">نوع واسلوب منشورات الصورة</label>
+              <label className="text-xs font-bold uppercase tracking-wider text-brand-dark/60 block">نوع واسلوب منشورات الصورة</label>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setPostFormat("carousel")}
-                  className={`p-2.5 rounded-xl border text-sm font-bold transition-colors flex flex-col items-center gap-1 ${
+                  className={`p-2.5 rounded-xl border text-[11px] font-bold transition-all flex flex-col items-center gap-1 ${
                     postFormat === "carousel"
-                      ? "bg-brand-primary border-brand-primary text-white"
-                      : "bg-white border-brand-card text-brand-dark/70 hover:bg-brand-card"
+                      ? "bg-brand-primary border-brand-primary text-white shadow-sm"
+                      : "bg-white border-gray-200 text-brand-dark/70 hover:bg-gray-100"
                   }`}
                 >
                   <Layers className="h-4 w-4" />
@@ -666,10 +708,10 @@ export function SocialMediaAI() {
                 <button
                   type="button"
                   onClick={() => setPostFormat("single")}
-                  className={`p-2.5 rounded-xl border text-sm font-bold transition-colors flex flex-col items-center gap-1 ${
+                  className={`p-2.5 rounded-xl border text-[11px] font-bold transition-all flex flex-col items-center gap-1 ${
                     postFormat === "single"
-                      ? "bg-brand-primary border-brand-primary text-white"
-                      : "bg-white border-brand-card text-brand-dark/70 hover:bg-brand-card"
+                      ? "bg-brand-primary border-brand-primary text-white shadow-sm"
+                      : "bg-white border-gray-200 text-brand-dark/70 hover:bg-gray-100"
                   }`}
                 >
                   <ImageIcon className="h-4 w-4" />
@@ -678,30 +720,30 @@ export function SocialMediaAI() {
                 <button
                   type="button"
                   onClick={() => setPostFormat("mixed")}
-                  className={`p-2.5 rounded-xl border text-sm font-bold transition-colors flex flex-col items-center gap-1 ${
+                  className={`p-2.5 rounded-xl border text-[11px] font-bold transition-all flex flex-col items-center gap-1 ${
                     postFormat === "mixed"
-                      ? "bg-brand-primary border-brand-primary text-white"
-                      : "bg-white border-brand-card text-brand-dark/70 hover:bg-brand-card"
+                      ? "bg-brand-primary border-brand-primary text-white shadow-sm"
+                      : "bg-white border-gray-200 text-brand-dark/70 hover:bg-gray-100"
                   }`}
                 >
                   <Sliders className="h-4 w-4" />
                   <span>مختلط ذكي</span>
                 </button>
               </div>
-              <p className="text-sm text-brand-dark/75">
-                كذا صورة في البوست الواحد، من صور منتجاتك
+              <p className="text-[10px] text-brand-dark/50">
+                الـ Carousel يخلق سلسلة بصرية مترابطة من عدة شرائح للبوست الواحد مع استخدام صور منتجات المتجر.
               </p>
             </div>
 
             {/* Linked store products list */}
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <label className="text-sm font-bold text-brand-dark/75 block">المنتجات</label>
-                <span className="text-sm font-bold text-brand-primary bg-brand-primary/10 px-2 py-0.5 rounded-full">
+                <label className="text-xs font-bold uppercase tracking-wider text-brand-dark/60 block">ربط المنتجات من المتجر</label>
+                <span className="text-[10px] font-bold text-brand-primary bg-brand-primary/10 px-2 py-0.5 rounded-full">
                   {selectedProductIds.length} محدد
                 </span>
               </div>
-              <p className="text-sm text-brand-dark/75 pb-1">البوستات هتتكتب عن اللي تختاره</p>
+              <p className="text-[10px] text-brand-dark/40 pb-1">سيربط المخرج الذكي المنشورات والشرائح مباشرة مع هذه القطع المتاحة بنظام المتجر!</p>
               
               {isLoadingProducts ? (
                 <div className="flex justify-center py-4">
@@ -710,7 +752,7 @@ export function SocialMediaAI() {
               ) : (
                 <div className="max-h-[200px] overflow-y-auto space-y-1.5 p-1 border rounded-xl bg-white scrollbar-thin scrollbar-thumb-gray-200">
                   {products.length === 0 ? (
-                    <div className="text-center py-4 text-sm text-brand-dark/75">لا توجد منتجات حالية</div>
+                    <div className="text-center py-4 text-xs text-brand-dark/40">لا توجد منتجات حالية</div>
                   ) : (
                     products.map((p) => {
                       const isSelected = selectedProductIds.includes(p.id);
@@ -718,10 +760,10 @@ export function SocialMediaAI() {
                         <div
                           key={p.id}
                           onClick={() => handleToggleProduct(p.id)}
-                          className={`flex items-center gap-3 p-2 rounded-xl cursor-pointer transition-colors border text-sm ${
+                          className={`flex items-center gap-3 p-2 rounded-xl cursor-pointer transition-all border text-xs ${
                             isSelected 
                               ? "bg-brand-primary/5 border-brand-primary/30" 
-                              : "border-transparent hover:bg-brand-card"
+                              : "border-transparent hover:bg-gray-100"
                           }`}
                         >
                           <input
@@ -730,16 +772,16 @@ export function SocialMediaAI() {
                             readOnly
                             className="rounded text-brand-primary focus:ring-brand-primary pointer-events-none"
                           />
-                          <div className="h-8 w-8 rounded overflow-hidden bg-brand-card flex-shrink-0">
+                          <div className="h-8 w-8 rounded overflow-hidden bg-gray-200 flex-shrink-0">
                             {p.image_main ? (
                               <img src={p.image_main} alt={p.title} className="h-full w-full object-cover" referrerPolicy="no-referrer" />
                             ) : (
-                              <div className="h-full w-full bg-brand-primary/15 flex items-center justify-center text-brand-primary font-bold text-sm">C</div>
+                              <div className="h-full w-full bg-brand-primary/15 flex items-center justify-center text-brand-primary font-bold text-[10px]">C</div>
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-bold truncate text-brand-dark">{p.title}</p>
-                            <p className="text-sm text-brand-dark/75">{p.price} ج.م</p>
+                            <p className="text-[10px] text-brand-dark/60">{p.price} EGP</p>
                           </div>
                         </div>
                       );
@@ -753,17 +795,17 @@ export function SocialMediaAI() {
             <button
               onClick={handleGeneratePlan}
               disabled={isGeneratingPlan}
-              className="w-full bg-brand-primary hover:bg-brand-primary/90 text-white font-black text-sm py-4 px-6 rounded-2xl transition-colors flex items-center justify-center gap-3 disabled:opacity-50"
+              className="w-full bg-brand-primary hover:bg-brand-primary/90 text-white font-black uppercase tracking-widest text-xs py-4 px-6 rounded-2xl shadow-md transition-all flex items-center justify-center gap-3 disabled:opacity-50"
             >
               {isGeneratingPlan ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin text-white" />
-                  بيكتب
+                  مخرج الذكاء الاصطناعي يفكر...
                 </>
               ) : (
                 <>
                   <Sparkles className="h-4 w-4" />
-                  اكتب الخطة
+                  صياغة الحملة الإعلانية السينمائية 🎬
                 </>
               )}
             </button>
@@ -777,14 +819,15 @@ export function SocialMediaAI() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="bg-brand-card border border-dashed border-brand-card rounded-3xl p-12 text-center space-y-4"
+                  className="bg-gray-100/50 border border-dashed border-gray-300 rounded-3xl p-12 text-center space-y-4"
                 >
-                  <div className="h-16 w-16 bg-brand-primary/10 text-brand-primary rounded-full flex items-center justify-center mx-auto">
-                    <Megaphone className="h-8 w-8 text-brand-primary" />
+                  <div className="h-16 w-16 bg-brand-primary/10 text-brand-primary rounded-full flex items-center justify-center mx-auto shadow-sm">
+                    <Megaphone className="h-8 w-8 text-brand-primary animate-pulse" />
                   </div>
-                  <h3 className="text-lg font-black text-brand-dark font-brand">الخطة هتظهر هنا</h3>
-                  <p className="text-sm text-brand-dark/75 max-w-md mx-auto leading-relaxed">
-                    اختار الموضوع والمنتجات، ودوس اكتب الخطة</p>
+                  <h3 className="text-lg font-black uppercase tracking-wider text-brand-dark font-brand">السيناريو التسويقي جاهز للكتابة</h3>
+                  <p className="text-xs text-brand-dark/60 max-w-md mx-auto leading-relaxed">
+                    اضبط التفضيلات ونوع المنشور (صورة واحدة أو الكاروسيل المترابط) من القائمة الجانبية، ثم اضغط على زر الصياغة ليقوم مدير العلامة التجارية بابتكار كامل الخطة التسويقية.
+                  </p>
                 </motion.div>
               ) : isGeneratingPlan ? (
                 <motion.div 
@@ -795,13 +838,13 @@ export function SocialMediaAI() {
                 >
                   <div className="relative h-20 w-20 mx-auto">
                     <div className="absolute inset-0 rounded-full border-4 border-brand-primary/10 border-t-brand-primary animate-spin"></div>
-                    <div className="absolute inset-2 bg-brand-dark rounded-full flex items-center justify-center">
-                      <Sparkles className="h-6 w-6 text-brand-primary" />
+                    <div className="absolute inset-2 bg-gradient-to-tr from-gray-900 to-slate-800 rounded-full flex items-center justify-center">
+                      <Sparkles className="h-6 w-6 text-brand-primary animate-bounce" />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-lg font-black text-brand-dark font-brand">بيقرا منتجاتك ويكتب</h3>
-                    <p className="text-sm text-brand-dark/75 max-w-sm mx-auto">
+                    <h3 className="text-lg font-black uppercase tracking-wider text-brand-dark font-brand animate-pulse">جاري تحليل المتجر وربط المنتجات وكتابة برومبتات الكاروسيل...</h3>
+                    <p className="text-xs text-brand-dark/50 max-w-sm mx-auto">
                       يقوم الذكاء الاصطناعي بإنشاء قصة تسويقية متسلسلة للشرائح وتوليد برومبتات صور مخصصة لكل شريحة بمنتجات متجرك.
                     </p>
                   </div>
@@ -817,31 +860,31 @@ export function SocialMediaAI() {
                   <div className="bg-brand-primary/5 border border-brand-primary/20 rounded-3xl p-6 space-y-4">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                       <div>
-                        <p className="text-sm font-bold text-brand-primary">مفهوم الحملة المقترح</p>
-                        <h3 className="text-lg font-black text-brand-dark">{theme}</h3>
+                        <p className="text-[10px] font-bold text-brand-primary uppercase tracking-widest">مفهوم الحملة المقترح</p>
+                        <h3 className="text-lg font-black text-brand-dark italic">{theme}</h3>
                       </div>
                       <button
                         onClick={saveFullCampaign}
-                        className="bg-brand-dark hover:bg-brand-dark text-white text-sm font-black px-5 py-3 rounded-xl flex items-center gap-2 transition-colors"
+                        className="bg-gray-950 hover:bg-gray-800 text-white text-xs font-black uppercase tracking-widest px-5 py-3 rounded-xl flex items-center gap-2 shadow-sm transition-all"
                       >
                         <Save className="h-3.5 w-3.5 text-brand-primary" />
-                        حفظ الحملة كاملة بالمتجر 
+                        حفظ الحملة كاملة بالمتجر 🎬
                       </button>
                     </div>
-                    <p className="text-sm text-brand-dark/80 bg-white/60 p-4 rounded-2xl border border-brand-card">
+                    <p className="text-xs text-brand-dark/80 bg-white/60 p-4 rounded-2xl border border-gray-100">
                       {generatedPlan?.campaignConcept}
                     </p>
                     <div className="flex flex-wrap gap-1.5 items-center">
-                      <span className="text-sm font-bold text-brand-dark/75 mr-2">الوسوم الذكية:</span>
+                      <span className="text-xs font-bold text-brand-dark/60 mr-2 uppercase tracking-wide">الوسوم الذكية:</span>
                       {generatedPlan?.recommendedHashtags.map((tag, i) => (
-                        <span key={i} className="text-sm font-semibold text-brand-primary bg-brand-primary/10 px-2.5 py-1 rounded-full">{tag}</span>
+                        <span key={i} className="text-xs font-semibold text-brand-primary bg-brand-primary/10 px-2.5 py-1 rounded-full">{tag}</span>
                       ))}
                     </div>
                   </div>
 
                   {/* Day by Day Calendar Layout */}
                   <div className="space-y-4">
-                    <h4 className="text-sm font-bold tracking-[0.2em] text-brand-dark/75 px-2">مخطط الجدول التسويقي والشرائح</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-brand-dark/50 px-2">مخطط الجدول التسويقي والشرائح</h4>
                     
                     <div className="space-y-6">
                       {generatedPlan?.days.map((day, dIdx) => {
@@ -850,29 +893,29 @@ export function SocialMediaAI() {
                         const activeSlide = isCarouselPost ? day.carouselSlides![activeSlideIdx] : null;
 
                         return (
-                          <div key={day.dayNumber} className="bg-white border border-brand-card hover:border-brand-primary/40 rounded-3xl p-6 transition-colors space-y-6">
+                          <div key={day.dayNumber} className="bg-white border border-gray-200 hover:border-brand-primary/40 rounded-3xl p-6 transition-all shadow-sm space-y-6">
                             
                             {/* Day Header Bar */}
-                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-brand-card">
+                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-gray-100">
                               <div className="flex items-center gap-3">
-                                <span className="h-10 w-10 bg-brand-primary text-white rounded-2xl font-black text-sm flex items-center justify-center">
+                                <span className="h-10 w-10 bg-brand-primary text-white rounded-2xl font-black text-sm flex items-center justify-center shadow-sm">
                                   {day.dayNumber}
                                 </span>
                                 <div>
                                   <div className="flex items-center gap-2">
                                     <div className="flex items-center gap-1 text-brand-primary">
                                       {day.platform.toLowerCase() === "instagram" ? (
-                                        <Instagram className="h-3.5 w-3.5 text-ink-700" />
+                                        <Instagram className="h-3.5 w-3.5 text-purple-600" />
                                       ) : (
-                                        <Facebook className="h-3.5 w-3.5 text-ink-700" />
+                                        <Facebook className="h-3.5 w-3.5 text-blue-600" />
                                       )}
-                                      <span className="text-sm font-black">{day.platform}</span>
+                                      <span className="text-[10px] font-black uppercase tracking-widest">{day.platform}</span>
                                     </div>
-                                    <span className="text-brand-dark/75">•</span>
-                                    <span className={`text-sm font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
+                                    <span className="text-gray-300">•</span>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
                                       isCarouselPost 
-                                        ? "bg-brand-light text-ink-700 border border-brand-light" 
-                                        : "bg-brand-light text-ink-700 border border-brand-light"
+                                        ? "bg-purple-100 text-purple-700 border border-purple-200" 
+                                        : "bg-blue-100 text-blue-700 border border-blue-200"
                                     }`}>
                                       {isCarouselPost ? (
                                         <>
@@ -893,7 +936,7 @@ export function SocialMediaAI() {
 
                               <button
                                 onClick={() => savePostToBacklog(day)}
-                                className="bg-brand-dark hover:bg-brand-dark text-white font-bold text-sm py-2 px-4 rounded-xl transition-colors flex items-center gap-1.5"
+                                className="bg-slate-900 hover:bg-slate-800 text-white font-bold uppercase tracking-wider text-[11px] py-2 px-4 rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
                               >
                                 <Save className="h-3.5 w-3.5" />
                                 حفظ بالمتجر
@@ -901,20 +944,20 @@ export function SocialMediaAI() {
                             </div>
 
                             {/* Caption Text Box */}
-                            <div className="bg-brand-card border border-brand-card p-4 rounded-2xl space-y-1.5">
-                              <span className="text-sm font-black text-brand-dark/75 block">نص الكابشن المصاحب (باللهجة المصرية الإعلانية)</span>
-                              <p className="text-sm text-brand-dark/90 whitespace-pre-wrap font-sans leading-relaxed">{day.caption}</p>
+                            <div className="bg-gray-50 border border-gray-150 p-4 rounded-2xl space-y-1.5">
+                              <span className="text-[10px] font-black text-brand-dark/50 uppercase tracking-widest block">نص الكابشن المصاحب (باللهجة المصرية الإعلانية)</span>
+                              <p className="text-xs text-brand-dark/90 whitespace-pre-wrap font-sans leading-relaxed">{day.caption}</p>
                             </div>
 
                             {/* If CAROUSEL POST */}
                             {isCarouselPost && day.carouselSlides ? (
-                              <div className="space-y-4 bg-brand-card p-5 rounded-2xl border border-brand-card">
+                              <div className="space-y-4 bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80">
                                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                                   <div className="flex items-center gap-2">
-                                    <Layers className="h-4 w-4 text-ink-700" />
-                                    <span className="text-sm font-black text-brand-dark">شرائح الكاروسيل المترابطة ذكياً:</span>
+                                    <Layers className="h-4 w-4 text-purple-600" />
+                                    <span className="text-xs font-black uppercase text-brand-dark">شرائح الكاروسيل المترابطة ذكياً:</span>
                                   </div>
-                                  <span className="text-sm font-bold text-brand-dark/75 bg-white px-2.5 py-1 rounded-full border">
+                                  <span className="text-[10px] font-bold text-gray-500 bg-white px-2.5 py-1 rounded-full border">
                                     الشريحة {activeSlideIdx + 1} من {day.carouselSlides.length}
                                   </span>
                                 </div>
@@ -929,10 +972,10 @@ export function SocialMediaAI() {
                                         dPlan.days[dIdx].activeSlideIndex = sIdx;
                                         setGeneratedPlan({ ...dPlan });
                                       }}
-                                      className={`px-3 py-2 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 whitespace-nowrap border ${
+                                      className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap border ${
                                         activeSlideIdx === sIdx
-                                          ? "bg-brand-primary border-brand-primary text-white"
-                                          : "bg-white border-brand-card text-brand-dark hover:bg-brand-card"
+                                          ? "bg-purple-600 border-purple-600 text-white shadow-sm"
+                                          : "bg-white border-gray-200 text-gray-700 hover:bg-gray-100"
                                       }`}
                                     >
                                       <span>شريحة {slide.slideNumber}</span>
@@ -945,18 +988,18 @@ export function SocialMediaAI() {
 
                                 {/* Active Slide Breakdown Card */}
                                 {activeSlide && (
-                                  <div className="bg-white border border-brand-card rounded-2xl p-5 space-y-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                                  <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-5 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                                     
                                     {/* Slide Info & Complete AI Prompt */}
                                     <div className="lg:col-span-7 space-y-4">
                                       <div className="space-y-1">
-                                        <div className="flex items-center gap-2 text-ink-700">
+                                        <div className="flex items-center gap-2 text-purple-700">
                                           <Sparkle className="h-3.5 w-3.5" />
-                                          <span className="text-sm font-black">{activeSlide.slideTitle}</span>
+                                          <span className="text-xs font-black uppercase tracking-wider">{activeSlide.slideTitle}</span>
                                         </div>
                                         {activeSlide.narrativeLink && (
-                                          <div className="p-3 bg-brand-light border border-brand-light rounded-xl text-sm text-brand-dark flex items-start gap-2">
-                                            <LinkIcon className="h-3.5 w-3.5 text-ink-700 flex-shrink-0 mt-0.5" />
+                                          <div className="p-3 bg-purple-50 border border-purple-100 rounded-xl text-[11px] text-purple-900 flex items-start gap-2">
+                                            <LinkIcon className="h-3.5 w-3.5 text-purple-600 flex-shrink-0 mt-0.5" />
                                             <div>
                                               <span className="font-bold">الترابط البصري مع السلسلة: </span>
                                               {activeSlide.narrativeLink}
@@ -967,39 +1010,39 @@ export function SocialMediaAI() {
 
                                       {/* Store Product Tagged to this Slide */}
                                       <div className="space-y-1.5">
-                                        <span className="text-sm font-bold text-brand-dark/75 block">منتج المتجر المربوط بهذه الشريحة</span>
-                                        <div className="flex items-center justify-between p-2.5 bg-brand-card border border-brand-card rounded-xl">
+                                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest block">منتج المتجر المربوط بهذه الشريحة</span>
+                                        <div className="flex items-center justify-between p-2.5 bg-gray-50 border border-gray-200 rounded-xl">
                                           <div className="flex items-center gap-3">
-                                            <div className="h-10 w-10 rounded-lg bg-brand-card overflow-hidden flex-shrink-0">
+                                            <div className="h-10 w-10 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                                               {activeSlide.recommendedProductImageUrl ? (
                                                 <img src={activeSlide.recommendedProductImageUrl} alt="Product" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
                                               ) : (
-                                                <div className="h-full w-full bg-brand-primary/10 flex items-center justify-center text-brand-primary font-bold text-sm">P</div>
+                                                <div className="h-full w-full bg-brand-primary/10 flex items-center justify-center text-brand-primary font-bold text-xs">P</div>
                                               )}
                                             </div>
                                             <div>
-                                              <p className="text-sm font-black text-brand-dark">{activeSlide.recommendedProductTitle || "منتج من المتجر"}</p>
-                                              <p className="text-sm text-brand-dark/75">تم اختيار الصورة المباشرة من مخزون المتجر</p>
+                                              <p className="text-xs font-black text-brand-dark">{activeSlide.recommendedProductTitle || "منتج من المتجر"}</p>
+                                              <p className="text-[10px] text-gray-500">تم اختيار الصورة المباشرة من مخزون المتجر</p>
                                             </div>
                                           </div>
 
                                           {/* Product Swapper Dropdown */}
                                           {products.length > 0 && (
                                             <div className="relative group">
-                                              <button type="button" className="text-sm font-bold text-brand-primary hover:underline px-2 py-1 bg-white border border-brand-primary/30 rounded-lg">
-                                                تغيير المنتج 
+                                              <button type="button" className="text-[10px] font-bold text-brand-primary hover:underline px-2 py-1 bg-white border border-brand-primary/30 rounded-lg">
+                                                تغيير المنتج 🔄
                                               </button>
-                                              <div className="absolute left-0 mt-1 w-56 bg-white border border-brand-card rounded-xl z-20 hidden group-hover:block max-h-48 overflow-y-auto p-1">
-                                                <p className="text-sm font-bold text-brand-dark/75 p-1">اختر قطعة من المتجر:</p>
+                                              <div className="absolute left-0 mt-1 w-56 bg-white border border-gray-200 rounded-xl shadow-xl z-20 hidden group-hover:block max-h-48 overflow-y-auto p-1">
+                                                <p className="text-[9px] font-bold text-gray-400 p-1">اختر قطعة من المتجر:</p>
                                                 {products.map(p => (
                                                   <button
                                                     key={p.id}
                                                     type="button"
                                                     onClick={() => handleSwapSlideProduct(dIdx, activeSlideIdx, p)}
-                                                    className="w-full text-right p-1.5 hover:bg-brand-card rounded-lg text-sm font-semibold flex items-center gap-2 truncate"
+                                                    className="w-full text-right p-1.5 hover:bg-gray-100 rounded-lg text-xs font-semibold flex items-center gap-2 truncate"
                                                   >
                                                     <span className="truncate">{p.title}</span>
-                                                    <span className="text-sm text-brand-dark/75">({p.price} ج.م)</span>
+                                                    <span className="text-[10px] text-gray-400">({p.price} EGP)</span>
                                                   </button>
                                                 ))}
                                               </div>
@@ -1011,11 +1054,11 @@ export function SocialMediaAI() {
                                       {/* Full AI Prompt Text Box with Copy */}
                                       <div className="space-y-1.5">
                                         <div className="flex justify-between items-center">
-                                          <span className="text-sm font-bold text-brand-dark/75 block">برومبت جرافيكس هذه الشريحة بالكامل (AI Graphics Prompt)</span>
+                                          <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest block">برومبت جرافيكس هذه الشريحة بالكامل (AI Graphics Prompt)</span>
                                           <button
                                             type="button"
                                             onClick={() => handleCopyPrompt(activeSlide.imageGenerationPrompt)}
-                                            className="text-sm font-bold text-brand-primary hover:text-brand-dark flex items-center gap-1 bg-brand-primary/10 px-2 py-0.5 rounded-md"
+                                            className="text-[10px] font-bold text-brand-primary hover:text-brand-dark flex items-center gap-1 bg-brand-primary/10 px-2 py-0.5 rounded-md"
                                           >
                                             <Copy className="h-3 w-3" />
                                             نسخ البرومبت الكامل
@@ -1028,24 +1071,24 @@ export function SocialMediaAI() {
                                             dPlan.days[dIdx].carouselSlides![activeSlideIdx].imageGenerationPrompt = e.target.value;
                                             setGeneratedPlan({ ...dPlan });
                                           }}
-                                          className="w-full text-sm text-brand-dark bg-brand-card p-3 rounded-xl border border-brand-card focus:outline-none focus:ring-1 focus:ring-brand-primary min-h-[75px]"
+                                          className="w-full text-xs font-mono text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-1 focus:ring-purple-500 min-h-[75px]"
                                         />
                                       </div>
 
                                     </div>
 
                                     {/* Slide Image Preview Mockup */}
-                                    <div className="lg:col-span-5 bg-brand-card p-3 border border-brand-card rounded-2xl space-y-3 text-center">
-                                      <div className="flex justify-between items-center text-sm font-bold text-brand-dark/75">
+                                    <div className="lg:col-span-5 bg-gray-50 p-3 border border-gray-150 rounded-2xl space-y-3 text-center">
+                                      <div className="flex justify-between items-center text-[10px] font-bold text-gray-500 uppercase">
                                         <span>شريحة المعاينة الحية</span>
                                         <span>Slide {activeSlide.slideNumber}</span>
                                       </div>
 
-                                      <div className="aspect-square bg-white border border-brand-card rounded-xl overflow-hidden flex items-center justify-center relative group">
+                                      <div className="aspect-square bg-white border border-gray-200 rounded-xl overflow-hidden flex items-center justify-center relative shadow-sm group">
                                         {activeSlide.isGeneratingImage ? (
                                           <div className="absolute inset-0 bg-white/80 backdrop-blur-xs flex flex-col items-center justify-center text-center p-4">
-                                            <Loader2 className="h-6 w-6 animate-spin text-ink-700 mb-2" />
-                                            <span className="text-sm font-bold text-brand-dark">توليد شريحة الكاروسيل...</span>
+                                            <Loader2 className="h-6 w-6 animate-spin text-purple-600 mb-2" />
+                                            <span className="text-[10px] uppercase font-bold text-purple-900 animate-pulse">توليد شريحة الكاروسيل...</span>
                                           </div>
                                         ) : null}
 
@@ -1055,7 +1098,7 @@ export function SocialMediaAI() {
                                             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                               <button
                                                 onClick={() => simulatePostInInstagram(day)}
-                                                className="p-2 bg-white text-brand-dark rounded-full hover:bg-brand-card shadow"
+                                                className="p-2 bg-white text-gray-900 rounded-full hover:bg-gray-100 shadow"
                                                 title="Preview Carousel on Instagram Feed"
                                               >
                                                 <Eye className="h-4 w-4" />
@@ -1063,9 +1106,9 @@ export function SocialMediaAI() {
                                             </div>
                                           </>
                                         ) : (
-                                          <div className="p-4 text-center space-y-1 text-brand-dark/75">
+                                          <div className="p-4 text-center space-y-1 text-gray-400">
                                             <ImageIcon className="h-8 w-8 mx-auto" />
-                                            <p className="text-sm font-bold">معاينة الصورة</p>
+                                            <p className="text-[10px] font-bold">معاينة الصورة</p>
                                           </div>
                                         )}
                                       </div>
@@ -1073,14 +1116,14 @@ export function SocialMediaAI() {
                                       <button
                                         onClick={() => generateImageForCarouselSlide(dIdx, activeSlideIdx)}
                                         disabled={activeSlide.isGeneratingImage}
-                                        className="w-full bg-brand-primary hover:bg-brand-primary text-white font-bold text-sm py-2.5 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                                        className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold uppercase tracking-wider text-[10px] py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
                                       >
                                         {activeSlide.isGeneratingImage ? (
                                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                         ) : (
                                           <>
                                             <Sparkles className="h-3.5 w-3.5" />
-                                            توليد صورة هذه الشريحة 
+                                            توليد صورة هذه الشريحة ✨
                                           </>
                                         )}
                                       </button>
@@ -1094,11 +1137,11 @@ export function SocialMediaAI() {
                               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                                 <div className="md:col-span-8 space-y-2">
                                   <div className="flex justify-between items-center">
-                                    <span className="text-sm font-bold text-brand-dark/75 block">برومبت جرافيكس الصورة المنفردة الكامل</span>
+                                    <span className="text-[10px] font-bold text-brand-dark/50 uppercase tracking-widest block">برومبت جرافيكس الصورة المنفردة الكامل</span>
                                     <button
                                       type="button"
                                       onClick={() => handleCopyPrompt(day.imageGenerationPrompt)}
-                                      className="text-sm font-bold text-brand-primary flex items-center gap-1 bg-brand-primary/10 px-2 py-0.5 rounded-md"
+                                      className="text-[10px] font-bold text-brand-primary flex items-center gap-1 bg-brand-primary/10 px-2 py-0.5 rounded-md"
                                     >
                                       <Copy className="h-3 w-3" />
                                       نسخ البرومبت
@@ -1111,17 +1154,17 @@ export function SocialMediaAI() {
                                       dPlan.days[dIdx].imageGenerationPrompt = e.target.value;
                                       setGeneratedPlan({ ...dPlan });
                                     }}
-                                    className="w-full text-sm text-brand-dark bg-brand-card p-3 rounded-xl border border-brand-card focus:outline-none focus:ring-1 focus:ring-brand-primary min-h-[60px]"
+                                    className="w-full text-xs font-mono text-gray-700 bg-gray-50 p-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-primary min-h-[60px]"
                                   />
                                 </div>
 
-                                <div className="md:col-span-4 bg-brand-card p-3 border border-brand-card rounded-2xl space-y-3 text-center">
-                                  <span className="text-sm font-bold text-brand-dark/75 block">معاينة الصورة الحية</span>
-                                  <div className="aspect-square bg-white border border-brand-card rounded-xl overflow-hidden flex items-center justify-center relative group">
+                                <div className="md:col-span-4 bg-gray-50 p-3 border border-gray-150 rounded-2xl space-y-3 text-center">
+                                  <span className="text-[10px] font-bold text-brand-dark/50 uppercase tracking-widest block">معاينة الصورة الحية</span>
+                                  <div className="aspect-square bg-white border border-gray-200 rounded-xl overflow-hidden flex items-center justify-center relative group shadow-sm">
                                     {day.isGeneratingImage ? (
                                       <div className="absolute inset-0 bg-white/80 backdrop-blur-xs flex flex-col items-center justify-center text-center p-4">
                                         <Loader2 className="h-6 w-6 animate-spin text-brand-primary mb-2" />
-                                        <span className="text-sm font-bold text-brand-dark/75">Generating Lookbook...</span>
+                                        <span className="text-[10px] uppercase font-bold text-brand-dark/60 animate-pulse">Generating Lookbook...</span>
                                       </div>
                                     ) : null}
 
@@ -1131,7 +1174,7 @@ export function SocialMediaAI() {
                                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
                                           <button
                                             onClick={() => simulatePostInInstagram(day)}
-                                            className="p-2 bg-white text-brand-dark rounded-full hover:bg-brand-card transition-colors shadow"
+                                            className="p-2 bg-white text-gray-900 rounded-full hover:bg-gray-200 transition-all shadow"
                                             title="Preview Live post simulation"
                                           >
                                             <Eye className="h-4 w-4" />
@@ -1139,9 +1182,9 @@ export function SocialMediaAI() {
                                         </div>
                                       </>
                                     ) : (
-                                      <div className="p-4 text-center space-y-1.5 text-brand-dark/75">
+                                      <div className="p-4 text-center space-y-1.5 text-brand-dark/30">
                                         <ImageIcon className="h-8 w-8 mx-auto" />
-                                        <p className="text-sm font-bold">بدون صورة حالية</p>
+                                        <p className="text-[10px] font-bold">بدون صورة حالية</p>
                                       </div>
                                     )}
                                   </div>
@@ -1149,14 +1192,14 @@ export function SocialMediaAI() {
                                   <button
                                     onClick={() => generateImageForDay(dIdx)}
                                     disabled={day.isGeneratingImage}
-                                    className="w-full bg-brand-primary/10 hover:bg-brand-primary text-brand-primary hover:text-white border border-brand-primary/25 font-bold text-sm py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                                    className="w-full bg-brand-primary/10 hover:bg-brand-primary text-brand-primary hover:text-white border border-brand-primary/25 font-bold uppercase tracking-wider text-[10px] py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5"
                                   >
                                     {day.isGeneratingImage ? (
                                       <Loader2 className="h-3 w-3 animate-spin" />
                                     ) : (
                                       <>
                                         <Sparkles className="h-3 w-3" />
-                                        توليد الصورة المنفردة بالـ AI 
+                                        توليد الصورة المنفردة بالـ AI ✨
                                       </>
                                     )}
                                   </button>
@@ -1178,12 +1221,12 @@ export function SocialMediaAI() {
       ) : (
         /* Saved Backlog Tab */
         <div className="space-y-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-brand-card border border-brand-card p-6 rounded-3xl">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gray-50 border border-gray-200 p-6 rounded-3xl">
             <div>
-              <h2 className="text-base font-bold text-brand-dark flex items-center gap-2">
-                <span>مسودات المنشورات المحفوظة بالمتجر </span>
+              <h2 className="text-base font-bold uppercase tracking-wider text-brand-dark flex items-center gap-2">
+                <span>مسودات المنشورات المحفوظة بالمتجر 🗄️</span>
               </h2>
-              <p className="text-sm text-brand-dark/75 font-sans mt-1">تؤرشف في قاعدة البيانات الداخلية ويمكن مراجعتها أو تعديلها أو تشغيل المحاكاة للتراسل الاجتماعي بضغطة زر واحدة.</p>
+              <p className="text-xs text-brand-dark/60 font-sans mt-1">تؤرشف في قاعدة البيانات الداخلية ويمكن مراجعتها أو تعديلها أو تشغيل المحاكاة للتراسل الاجتماعي بضغطة زر واحدة.</p>
             </div>
             
             <button
@@ -1194,7 +1237,7 @@ export function SocialMediaAI() {
                   toast.success("تم تصفير الأرشيف المحلي بنجاح.");
                 }
               }}
-              className="text-sm font-black text-red-500 hover:bg-red-50 px-4 py-2.5 rounded-xl border border-red-200 transition-colors flex items-center gap-2"
+              className="text-xs font-black text-red-500 hover:bg-red-50 px-4 py-2.5 rounded-xl border border-red-200 transition-all uppercase tracking-widest flex items-center gap-2"
             >
               <Trash2 className="h-3.5 w-3.5" />
               تصفير المسودات
@@ -1206,27 +1249,27 @@ export function SocialMediaAI() {
               <Loader2 className="h-8 w-8 animate-spin text-brand-primary" />
             </div>
           ) : savedPosts.length === 0 ? (
-            <div className="bg-brand-card border border-dashed rounded-3xl p-12 text-center text-brand-dark/75 space-y-3">
-              <FolderIcon className="h-10 w-10 mx-auto text-brand-dark/75" />
+            <div className="bg-gray-100/50 border border-dashed rounded-3xl p-12 text-center text-brand-dark/50 space-y-3">
+              <FolderIcon className="h-10 w-10 mx-auto text-brand-dark/30 animate-pulse" />
               <p className="text-sm font-bold">لا توجد مسودات أو خطط تسويقية مؤرشفة حالياً</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {savedPosts.map((post) => (
-                <div key={post.id} className="bg-white border border-brand-card rounded-3xl p-5 hover:border-brand-primary/30 transition-colors flex flex-col justify-between space-y-4 relative group">
+                <div key={post.id} className="bg-white border border-gray-200 rounded-3xl p-5 hover:border-brand-primary/30 transition-all flex flex-col justify-between space-y-4 shadow-sm relative group">
                   
                   {/* Status label tag */}
                   <div className="absolute top-4 right-4 z-10 flex gap-1.5">
-                    <span className={`text-sm font-bold rounded-full py-0.5 px-2 ${
+                    <span className={`text-[9px] font-bold uppercase tracking-widest rounded-full py-0.5 px-2 ${
                       post.status === "published" 
-                        ? "bg-brand-primary/10 text-ink-700 border border-brand-primary" 
+                        ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20" 
                         : post.status === "scheduled"
-                        ? "bg-brand-primary/10 text-ink-700 border border-brand-primary"
-                        : "bg-brand-primary/10 text-ink-700 border border-brand-primary"
+                        ? "bg-indigo-500/10 text-indigo-600 border border-indigo-500/20"
+                        : "bg-amber-500/10 text-amber-600 border border-amber-500/20"
                     }`}>
                       {post.status}
                     </span>
-                    <span className="text-sm font-bold bg-brand-card text-brand-dark py-0.5 px-2 rounded-full flex items-center gap-1 border border-brand-card">
+                    <span className="text-[9px] font-bold tracking-widest bg-gray-100 text-gray-700 py-0.5 px-2 rounded-full flex items-center gap-1 border border-gray-200">
                       {post.platform.toLowerCase() === "instagram" ? (
                         <Instagram className="h-2.5 w-2.5" />
                       ) : (
@@ -1238,14 +1281,14 @@ export function SocialMediaAI() {
 
                   <div className="space-y-3">
                     {/* Visual mockup thumbnail representation */}
-                    <div className="aspect-[16/10] bg-brand-card rounded-2xl overflow-hidden relative border border-brand-card flex items-center justify-center">
+                    <div className="aspect-[16/10] bg-gray-100 rounded-2xl overflow-hidden relative border border-gray-200 flex items-center justify-center">
                       {post.image_url ? (
                         <img src={post.image_url} alt={post.title} className="h-full w-full object-cover" referrerPolicy="no-referrer" />
                       ) : (
                         <ImageIcon className="h-8 w-8 text-brand-dark/20" />
                       )}
                       {post.plan_date && (
-                        <div className="absolute bottom-2 left-2 bg-brand-dark backdrop-blur-md text-sm font-bold text-white py-1 px-2.5 rounded-lg flex items-center gap-1">
+                        <div className="absolute bottom-2 left-2 bg-gray-950/80 backdrop-blur-md text-[10px] font-bold text-white py-1 px-2.5 rounded-lg flex items-center gap-1">
                           <Clock className="h-3 w-3 text-brand-primary" />
                           {post.plan_date}
                         </div>
@@ -1254,17 +1297,17 @@ export function SocialMediaAI() {
 
                     <div>
                       <h4 className="text-sm font-bold text-brand-dark truncate pr-20">{post.title}</h4>
-                      <p className="text-sm text-brand-dark/75 line-clamp-3 bg-brand-card p-3 rounded-xl border border-brand-card mt-2 font-sans overflow-hidden">
+                      <p className="text-xs text-brand-dark/75 line-clamp-3 bg-gray-50 p-3 rounded-xl border border-gray-100/50 mt-2 font-sans overflow-hidden">
                         {post.caption}
                       </p>
                     </div>
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="border-t border-brand-card pt-3 flex gap-1.5">
+                  <div className="border-t border-gray-100 pt-3 flex gap-1.5">
                     <button
                       onClick={() => simulatePostInInstagram(post)}
-                      className="flex-1 bg-brand-card hover:bg-brand-card border border-brand-card text-brand-dark font-bold text-sm py-2 px-1 rounded-xl transition-colors flex items-center justify-center gap-1"
+                      className="flex-1 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-brand-dark font-bold uppercase tracking-widest text-[10px] py-2 px-1 rounded-xl transition-all flex items-center justify-center gap-1"
                       title="مظهر النشر محاكاة"
                     >
                       <Eye className="h-3 w-3 text-brand-primary" />
@@ -1274,18 +1317,18 @@ export function SocialMediaAI() {
                     {/* Published status switcher */}
                     <button
                       onClick={() => handleUpdateStatus(post.id, post, post.status === "published" ? "draft" : "published")}
-                      className={`flex-1 font-bold text-sm py-2 px-1 rounded-xl transition-colors flex items-center justify-center gap-1 border ${
+                      className={`flex-1 font-bold uppercase tracking-widest text-[10px] py-2 px-1 rounded-xl transition-all flex items-center justify-center gap-1 border ${
                         post.status === "published"
-                          ? "bg-brand-light text-ink-700 border-brand-light hover:bg-brand-light"
-                          : "bg-brand-light text-ink-700 border-brand-light hover:bg-brand-light"
+                          ? "bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100"
+                          : "bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100"
                       }`}
                     >
-                      {post.status === "published" ? "منشور" : "نشر الآن"}
+                      {post.status === "published" ? "منشور ✓" : "نشر الآن"}
                     </button>
 
                     <button
                       onClick={() => handleDeletePost(post.id)}
-                      className="p-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-500 rounded-xl transition-colors"
+                      className="p-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-500 rounded-xl transition-all"
                       title="Delelte draft"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -1306,7 +1349,7 @@ export function SocialMediaAI() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-brand-dark backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 bg-gray-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto"
             onClick={() => setIsSimulationOpen(false)}
           >
             <motion.div 
@@ -1328,12 +1371,12 @@ export function SocialMediaAI() {
                   <div className="flex items-center gap-2">
                     <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 p-[1.5px] flex items-center justify-center">
                       <div className="h-full w-full bg-black rounded-full p-[1.5px] flex items-center justify-center">
-                        <div className="h-full w-full rounded-full bg-zinc-800 flex items-center justify-center font-black text-sm">CS</div>
+                        <div className="h-full w-full rounded-full bg-zinc-800 flex items-center justify-center font-black text-[10px]">CS</div>
                       </div>
                     </div>
                     <div>
-                      <p className="text-sm font-black leading-tight">cutscene_brand</p>
-                      <p className="text-sm text-zinc-400">Cairo, Egypt</p>
+                      <p className="text-xs font-black tracking-tight leading-tight">cutscene_brand</p>
+                      <p className="text-[9px] text-zinc-400">Cairo, Egypt</p>
                     </div>
                   </div>
                   <button className="text-zinc-400 hover:text-white font-bold text-sm">•••</button>
@@ -1351,7 +1394,7 @@ export function SocialMediaAI() {
                   ) : (
                     <div className="text-center text-zinc-600">
                       <ImageIcon className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                      <p className="text-sm font-bold">No Layout Loaded</p>
+                      <p className="text-[10px] font-bold">No Layout Loaded</p>
                     </div>
                   )}
                 </div>
@@ -1367,32 +1410,32 @@ export function SocialMediaAI() {
                     <Bookmark className="h-5 w-5 hover:text-zinc-400 cursor-pointer text-zinc-300" />
                   </div>
 
-                  <p className="text-sm font-black">3,429 likes</p>
+                  <p className="text-xs font-black tracking-tight">3,429 likes</p>
 
-                  <div className="text-sm space-y-1 max-h-[140px] overflow-y-auto pr-1 select-all scrollbar-none">
+                  <div className="text-xs space-y-1 max-h-[140px] overflow-y-auto pr-1 select-all scrollbar-none">
                     <span className="font-black mr-1.5">cutscene_brand</span>
                     <span className="text-zinc-300 whitespace-pre-wrap leading-relaxed">
                       {"caption" in simulatedPost ? simulatedPost.caption : ""}
                     </span>
                   </div>
 
-                  <p className="text-sm text-zinc-500 font-bold pt-1">2 hours ago</p>
+                  <p className="text-[9px] text-zinc-500 uppercase font-bold tracking-wider pt-1">2 hours ago</p>
                 </div>
               </div>
 
               {/* Close simulated mockup */}
               <button
                 onClick={() => setIsSimulationOpen(false)}
-                className="w-full bg-zinc-900 border border-zinc-800 text-white rounded-2xl hover:bg-zinc-800 transition-colors font-black text-sm py-3 mt-4"
+                className="w-full bg-zinc-900 border border-zinc-800 text-white rounded-2xl hover:bg-zinc-800 transition-all font-black text-xs uppercase tracking-widest py-3 mt-4"
               >
-                بث مباشر / إغلاق المحاكاة 
+                بث مباشر / إغلاق المحاكاة 🎬
               </button>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-    </Page>
+    </div>
   );
 }
 

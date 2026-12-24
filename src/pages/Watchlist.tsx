@@ -1,19 +1,85 @@
-import { useEffect, useState } from "react";
+
+import { useState, useEffect } from "react";
+import { useAuth } from "../context/AuthContext";
+import { Loader2, Film } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CinematicLoader } from "../components/CinematicLoader";
-import { ProductCard } from "../components/ProductCard";
 import { apiFetch } from "../lib/api";
+import { ProductCard } from "../components/ProductCard";
+import { CinematicLoader } from "../components/CinematicLoader";
+
+interface Product {
+  id: string;
+  title: string;
+  price: number;
+  genres: string[];
+  image: string;
+  rating: number;
+  isBoxOfficeHit?: boolean;
+}
 
 export function Watchlist() {
-  const [saved, setSaved] = useState<any[] | null>(null), [failed, setFailed] = useState(false);
-  useEffect(() => { apiFetch("/api/auth/watchlist").then((all) => setSaved(all.map((p: any) => ({ ...p, genres: p.genres || [], image: p.image_main, images: { main: p.image_main, trailer: p.image_trailer || "", additional: [] }, isGallery: Boolean(p.is_gallery), isBoxOfficeHit: Boolean(p.is_box_office_hit), isComingSoon: Boolean(p.is_coming_soon) })))).catch(() => setFailed(true)); }, []);
+  const { token } = useAuth();
+  const [watchlist, setWatchlist] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchWatchlist = async () => {
+      try {
+        const data = await apiFetch("/api/auth/watchlist");
+        const formattedData = data.map((p: any) => ({
+          id: p.id,
+          title: p.title,
+          price: p.price,
+          genres: p.genres || [],
+          image: p.images?.main || p.image,
+          rating: p.rating || 0,
+          isBoxOfficeHit: p.isBoxOfficeHit || false
+        }));
+        setWatchlist(formattedData);
+      } catch (error) {
+        console.error("Failed to fetch watchlist", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (token) {
+      fetchWatchlist();
+    } else {
+      setIsLoading(false);
+    }
+  }, [token]);
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <CinematicLoader size="lg" label="Reeling in Your List" />
+      </div>
+    );
+  }
+
   return (
-    <div dir="rtl" className="space-y-8 py-6 text-right md:py-12">
-      <h1 className="font-brand text-4xl font-black md:text-6xl">المحفوظات</h1>
-      {failed ? <p role="alert" className="rounded-[2rem] bg-brand-card px-6 py-10 text-lg font-bold">المحفوظات ما ظهرتش. حدّث الصفحة وجرّب تاني</p>
-        : !saved ? <div className="grid place-items-center py-20"><CinematicLoader size="lg" /></div>
-        : saved.length ? <div className="store-wall grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{saved.map((product, i) => <ProductCard key={product.id} product={product} priority={i < 4} />)}</div>
-        : <div className="rounded-[2rem] bg-brand-card px-6 py-12 text-center"><p className="text-xl font-bold leading-relaxed">لسه ما حفظتش حاجة. دوس على القلب في صفحة أي منتج</p><Link to="/shop" className="film-button mt-6 justify-center bg-brand-primary text-white hover:bg-brand-dark">ادخل المتجر</Link></div>}
+    <div className="py-12">
+      <div className="mb-12 text-center">
+        <h1 className="font-brand text-4xl font-black uppercase tracking-widest text-brand-primary italic">Your Watchlist</h1>
+        <p className="mt-4 text-[10px] font-black uppercase tracking-widest text-brand-dark/50">Saved for later viewing</p>
+      </div>
+
+      {watchlist.length === 0 ? (
+        <div className="flex flex-col items-center justify-center text-center py-12">
+          <Film className="h-16 w-16 text-brand-dark/90 mb-4" />
+          <p className="text-brand-dark/60 font-black uppercase tracking-widest text-[10px]">Your watchlist is empty.</p>
+          <Link to="/box-office" className="mt-6 text-brand-primary hover:text-brand-dark font-black uppercase tracking-widest text-[10px]">
+            Browse Box Office
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {watchlist.map((product) => (
+            <ProductCard key={product.id} product={product as any} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

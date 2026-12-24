@@ -6,13 +6,3 @@ coverage/
 *.log
 .env*
 !.env.example
-
-# Only on the owner's computer: customers' support pictures, trial notes, old versions
-uploads/
-.claude/
-*.zip
-*.tar.gz
-تجربة-الموقع.md
-نقد-الموقع.md
-# Out of date: package-lock.json is the one in use
-bun.lock

@@ -29,9 +29,7 @@ function getGemini() {
  */
 export const createSupportTicket = async (req: Request, res: Response) => {
   try {
-    const { name, phone, type, message } = req.body;
-    // Only files that went through our own upload route, so the admin never gets a link to somewhere else.
-    const imageUrl = /^\/uploads\/ticket-[\w-]+\.(jpg|png|webp)$/.test(String(req.body.imageUrl || "")) ? req.body.imageUrl : null;
+    const { name, phone, type, message, imageUrl } = req.body;
 
     if (!name || !phone || !type || !message) {
       return res.status(400).json({ message: "جميع الحقول المطلوبة يجب ملؤها (Name, Phone, Type, Message are required)" });
@@ -169,7 +167,8 @@ ${e(aiResult.translated_summary)}
     res.status(201).json({
       success: true,
       message: "تم إرسال رسالتك بنجاح وسيتواصل معك فريق العمل قريباً.",
-      ticketId
+      ticketId,
+      aiAnalysis: aiResult
     });
   } catch (error: any) {
     console.error("❌ Support ticket creation error:", error);
